@@ -33,7 +33,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Build test apks
-        run: ./gradlew :app-lite:assembleDebugAndroidTest :data:database:assembleDebugAndroidTest
+        run: ./gradlew :app:assembleDebugAndroidTest :app-lite:assembleDebugAndroidTest :data:database:assembleDebugAndroidTest
 
       - name: Run instrumented tests
         uses: reactivecircus/android-emulator-runner@v2
@@ -45,7 +45,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: >-
             adb logcat -c;
-            ./gradlew :app-lite:connectedDebugAndroidTest :data:database:connectedDebugAndroidTest;
+            ./gradlew :app:connectedDebugAndroidTest :app-lite:connectedDebugAndroidTest :data:database:connectedDebugAndroidTest;
             status=$?;
             adb logcat -d > logcat.txt;
             grep -E "TestRunner|LeakCanary|AndroidRuntime" logcat.txt | tail -300;
@@ -58,6 +58,7 @@ jobs:
         with:
           name: ui-test-reports
           path: |
+            app/build/reports/androidTests/
             app-lite/build/reports/androidTests/
             data/database/build/reports/androidTests/
             logcat.txt
