@@ -42,6 +42,7 @@ extensions.findByType<DependencyAnalysisSubExtension>()?.apply {
     issues {
         onUnusedDependencies { exclude(projects.utlis.leakstub) }
         onUnusedDependencies { exclude(projects.utlis.leakcanary) }
+        onUnusedDependencies { exclude(projects.data.network) }
         onUnusedDependencies { exclude("androidx.test.espresso:espresso-core") }
     }
 }
@@ -123,10 +124,11 @@ dependencies {
     androidTestImplementation(libs.junit4)
     androidTestImplementation(libs.leakcanary.android.instrumentation)
     androidTestImplementation(libs.mockwebserver)
+    androidTestImplementation(projects.data.okhttp)
+    androidTestImplementation(testFixtures(projects.data.network))
     androidTestImplementation(libs.kotlinx.coroutines.core)
     kspAndroidTest(libs.hilt.android.compiler)
     implementation(libs.kotlinx.coroutines.core)
-  androidTestImplementation(project(":data:okhttp"))
 }
 
 dependencyGuard {
