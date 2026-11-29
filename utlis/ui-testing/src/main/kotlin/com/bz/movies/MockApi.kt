@@ -13,23 +13,23 @@ import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
 
-internal object MockApi {
+public object MockApi {
     @Volatile
     private var server: MockWebServer? = null
 
-    fun start() {
+    public fun start() {
         server = MockWebServer().apply {
             dispatcher = TmdbDispatcher()
             start()
         }
     }
 
-    fun shutdown() {
+    public fun shutdown() {
         server?.shutdown()
         server = null
     }
 
-    fun redirect(url: HttpUrl): HttpUrl = checkNotNull(server) { "MockApi is not started" }
+    internal fun redirect(url: HttpUrl): HttpUrl = checkNotNull(server) { "MockApi is not started" }
         .url(url.encodedPath)
         .newBuilder()
         .encodedQuery(url.encodedQuery)

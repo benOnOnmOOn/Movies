@@ -16,11 +16,6 @@ android {
     defaultConfig {
         testInstrumentationRunner = "com.bz.movies.HiltTestRunner"
     }
-    sourceSets {
-        getByName("androidTest") {
-            kotlin.srcDir("../testing/androidTest/kotlin")
-        }
-    }
     buildTypes {
         release {
             optimization {
@@ -130,13 +125,11 @@ dependencies {
     androidTestImplementation(libs.androidx.annotation)
     androidTestImplementation(libs.androidx.monitor)
     androidTestImplementation(libs.androidx.test.core)
-    androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.compose.ui.test)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.hilt.android.testing)
     androidTestImplementation(libs.junit4)
-    androidTestImplementation(libs.mockwebserver)
-    androidTestImplementation(testFixtures(projects.data.network))
+    androidTestImplementation(projects.utlis.uiTesting)
     kspAndroidTest(libs.hilt.android.compiler)
     androidTestImplementation(libs.androidx.fragment)
     androidTestImplementation(libs.kotlinx.coroutines.core)
