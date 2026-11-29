@@ -108,7 +108,7 @@ jobs:
           for host in api.themoviedb.org api.currencyapi.com; do
             echo "== $host"
             openssl s_client -connect "$host:443" -servername "$host" -showcerts </dev/null 2>/dev/null \
-              | awk '/BEGIN CERT/{n++} n{print > ("cert" n ".pem")} /END CERT/{close("cert" n ".pem")}'
+              | awk '/BEGIN CERT/{n++; c=1} c{print > ("cert" n ".pem")} /END CERT/{c=0; close("cert" n ".pem")}'
             for f in cert*.pem; do
               openssl x509 -in "$f" -noout -subject -issuer -enddate
               echo "sha256/$(openssl x509 -in "$f" -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | base64)"
