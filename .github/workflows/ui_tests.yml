@@ -125,8 +125,10 @@ jobs:
         run: |
           set +e
           ./gradlew :presentation:screens:tasks --all > tasks.log 2>&1; echo "tasks exit=$?"
-          grep -iE "screenshot|TestSuite" tasks.log | head -30
-          grep -E "FAILURE|What went wrong|error:|e: " -A8 tasks.log | head -40
-          ./gradlew :presentation:screens:testScreenshotTestDefaultDebugTestSuite > suite.log 2>&1; echo "suite exit=$?"
-          grep -vE "^> Task|^$" suite.log | tail -60
-          find presentation/screens/build -name "*.xml" -path "*ScreenshotTest*" | head -3 | xargs -r grep -h -E "<testsuite|<failure|<error" | head -20
+          grep -iE "TestSuite|screenshot" tasks.log | head -30
+          grep -E "What went wrong" -A6 tasks.log | head -20
+          T=$(grep -oE "^test[A-Za-z]*TestSuite" tasks.log | head -1)
+          echo "running $T"
+          ./gradlew :presentation:screens:$T > suite.log 2>&1; echo "suite exit=$?"
+          grep -vE "^> Task|^$|Isolated|=====|dangerously|incubating|WARNING|current default|suppressAgpWarnings" suite.log | tail -50
+          find presentation/screens/build -name "*.xml" -path "*est*uite*" | head -3 | xargs -r grep -h -E "<testsuite|<failure|<error|refImagePath" | head -20

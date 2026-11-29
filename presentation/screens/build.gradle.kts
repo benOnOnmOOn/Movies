@@ -21,6 +21,7 @@ kotlin {
 
 android {
     testOptions {
+        unitTests.isIncludeAndroidResources = true
         screenshotTests.create("screenshotTest") {
             engineVersion = libs.versions.androidx.compose.screenshot.get()
             targetVariants.add("debug")
