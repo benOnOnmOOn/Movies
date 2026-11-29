@@ -99,3 +99,23 @@ jobs:
           path: |
             monkey.txt
             monkey-logcat.txt
+
+  probe-lint-screenshots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          cache-read-only: true
+      - name: Validate screenshots
+        run: ./gradlew :presentation:screens:validateDebugScreenshotTest --continue
+        continue-on-error: true
+      - name: Lint
+        run: ./gradlew lint --continue
+        continue-on-error: true
