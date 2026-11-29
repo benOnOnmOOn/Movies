@@ -122,7 +122,10 @@ jobs:
       - name: Regenerate screenshot references
         run: |
           rm -rf presentation/screens/src/screenshotTestDebug/reference
+          set +e
           ./gradlew :presentation:screens:updateDebugScreenshotTest
+          find presentation/screens/build -name "*.xml" -path "*updateDebugScreenshotTest*" | xargs -r grep -h -A40 "<failure\|<error" | head -150
+          exit 1
           ./gradlew :presentation:screens:validateDebugScreenshotTest
           find presentation/screens/src/screenshotTestDebug/reference -name "*.png" -exec file {} \;
       - name: Commit references
