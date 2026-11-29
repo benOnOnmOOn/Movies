@@ -124,10 +124,10 @@ jobs:
       - name: Probe screenshot test suite
         run: |
           set +e
-          for t in updateScreenshot testScreenshot; do
-            ./gradlew :presentation:screens:$t -m > dry.log 2>&1; echo "$t dry exit=$?"
-            grep -E ":presentation:screens:[A-Za-z]*(TestSuite|creenshot)[A-Za-z]* SKIPPED|ambiguous|Candidates|What went wrong" -A6 dry.log | head -20
-          done
-          ./gradlew :presentation:screens:testScreenshot > suite.log 2>&1; echo "suite exit=$?"
-          grep -vE "^> Task|^$|Isolated|=====|dangerously|incubating|WARNING|current default|suppressAgpWarnings|evaluate performance|produce artifacts|Build outputs" suite.log | tail -40
-          find presentation/screens/build -name "*.xml" -path "*uite*" | head -3 | xargs -r grep -h -oE "<testsuite[^>]*>|<failure message=\"[^\"]{0,300}|refImagePath\" value=\"[^\"]*" | head -20
+          ./gradlew :presentation:screens:testDebugScreenshotTestDefaultTestSuite > suite.log 2>&1; echo "suite exit=$?"
+          grep -E "tests completed|What went wrong" suite.log
+          for j in $(find presentation/screens/build -name "*.jar" -path "*R*"); do n=$(unzip -l "$j" | grep -c "poolingcontainer/R"); echo "$j pooling=$n"; done
+          ls presentation/screens/build/intermediates | head -80
+          ./gradlew :presentation:screens:testDebugScreenshotTestDefaultTestSuite -Pandroid.nonTransitiveRClass=false > suite2.log 2>&1; echo "suite2 exit=$?"
+          grep -E "tests completed|What went wrong|Execution failed" suite2.log
+          find presentation/screens/build -name "*.xml" -path "*ScreenshotTestDefault*" | head -1 | xargs -r grep -h -oE "<failure message=\"[^\"]{0,400}" | sort | uniq -c | head -10
