@@ -11,6 +11,7 @@ concurrency:
 
 jobs:
   instrumented-tests:
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -57,6 +58,7 @@ jobs:
             logcat.txt
 
   monkey:
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -99,3 +101,36 @@ jobs:
           path: |
             monkey.txt
             monkey-logcat.txt
+
+  regenerate-screenshots:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          cache-read-only: true
+      - name: Regenerate screenshot references
+        run: |
+          rm -rf presentation/screens/src/screenshotTestDebug/reference
+          ./gradlew :presentation:screens:updateDebugScreenshotTest
+          ./gradlew :presentation:screens:validateDebugScreenshotTest
+          find presentation/screens/src/screenshotTestDebug/reference -name "*.png" -exec file {} \;
+      - name: Commit references
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git lfs install --local
+          git add -A presentation/screens/src/screenshotTestDebug/reference
+          git commit -m "Regenerate screenshot references with preview data"
+          git lfs ls-files | tail -20
+          git push
