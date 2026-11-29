@@ -14,6 +14,14 @@ plugins {
 
 android {
     namespace = "com.bz.movies"
+    defaultConfig {
+        testInstrumentationRunner = "com.bz.movies.HiltTestRunner"
+    }
+    sourceSets {
+        getByName("androidTest") {
+            kotlin.srcDir("../testing/androidTest/kotlin")
+        }
+    }
     buildTypes {
         release {
             optimization {
@@ -33,6 +41,8 @@ android {
 extensions.findByType<DependencyAnalysisSubExtension>()?.apply {
     issues {
         onUnusedDependencies { exclude(projects.utlis.leakstub) }
+        onUnusedDependencies { exclude(projects.utlis.leakcanary) }
+        onUnusedDependencies { exclude("androidx.test.espresso:espresso-core") }
     }
 }
 dependencies {
@@ -54,7 +64,9 @@ dependencies {
         add("kover", projects.data.datastore)
     }
 
-    runtimeOnly(projects.utlis.leakstub)
+    debugRuntimeOnly(projects.utlis.leakcanary)
+    releaseRuntimeOnly(projects.utlis.leakstub)
+    debugRuntimeOnly(libs.leakcanary.android)
 
     debugImplementation(projects.data.okhttp)
     releaseImplementation(projects.data.cronet)
@@ -99,6 +111,21 @@ dependencies {
 
     debugRuntimeOnly(libs.androidx.compose.ui.test.manifest)
     debugRuntimeOnly(libs.androidx.compose.ui.tooling)
+
+    androidTestImplementation(libs.androidx.annotation)
+    androidTestImplementation(libs.androidx.monitor)
+    androidTestImplementation(libs.androidx.test.core)
+    androidTestImplementation(libs.androidx.test.espresso.core)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.compose.ui.test)
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.hilt.android.testing)
+    androidTestImplementation(libs.junit4)
+    androidTestImplementation(libs.leakcanary.android.instrumentation)
+    androidTestImplementation(libs.mockwebserver)
+    androidTestImplementation(testFixtures(projects.data.network))
+    androidTestImplementation(libs.kotlinx.coroutines.core)
+    kspAndroidTest(libs.hilt.android.compiler)
     implementation(libs.kotlinx.coroutines.core)
 }
 
