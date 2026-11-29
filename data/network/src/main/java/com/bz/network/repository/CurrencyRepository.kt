@@ -13,7 +13,6 @@ import com.bz.tools.throwOnMainThread
 import dagger.Lazy
 import javax.inject.Inject
 
-
 public interface CurrencyRepository {
     public suspend fun getAllCurrencies(): Result<List<CurrencyDto>>
 
