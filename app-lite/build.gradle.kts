@@ -125,7 +125,6 @@ dependencies {
     androidTestImplementation(libs.androidx.annotation)
     androidTestImplementation(libs.androidx.monitor)
     androidTestImplementation(libs.androidx.test.core)
-    androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.compose.ui.test)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.hilt.android.testing)

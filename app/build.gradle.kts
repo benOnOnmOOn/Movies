@@ -111,7 +111,6 @@ dependencies {
     androidTestImplementation(libs.androidx.monitor)
     androidTestImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.androidx.test.espresso.core)
-    androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.compose.ui.test)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.hilt.android.testing)
@@ -121,6 +120,7 @@ dependencies {
     androidTestImplementation(libs.kotlinx.coroutines.core)
     kspAndroidTest(libs.hilt.android.compiler)
     implementation(libs.kotlinx.coroutines.core)
+  androidTestImplementation(project(":data:okhttp"))
 }
 
 dependencyGuard {

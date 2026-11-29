@@ -22,7 +22,7 @@ dependencies {
 
     implementation(libs.hilt.android.testing)
     implementation(libs.mockwebserver)
-    implementation(libs.okhttp)
+    api(libs.okhttp)
     implementation(testFixtures(projects.data.network))
 
     //region HILT
