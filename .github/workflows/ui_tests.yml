@@ -122,8 +122,9 @@ jobs:
       - name: Regenerate screenshot references
         run: |
           rm -rf presentation/screens/src/screenshotTestDebug/reference
-          ./gradlew --no-configuration-cache --no-build-cache :presentation:screens:updateDebugScreenshotTest
-          ./gradlew --no-configuration-cache --no-build-cache :presentation:screens:validateDebugScreenshotTest
+          rm -rf .gradle/configuration-cache
+          ./gradlew --no-build-cache :presentation:screens:updateDebugScreenshotTest
+          ./gradlew --no-build-cache :presentation:screens:validateDebugScreenshotTest
           find presentation/screens/src/screenshotTestDebug/reference -name "*.png" -exec file {} \;
       - name: Commit references
         run: |
