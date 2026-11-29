@@ -15,7 +15,6 @@ env:
 
 jobs:
   instrumented-tests:
-    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -62,7 +61,6 @@ jobs:
             logcat.txt
 
   monkey:
-    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -105,25 +103,3 @@ jobs:
           path: |
             monkey.txt
             monkey-logcat.txt
-
-  probe-testsuites:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          lfs: true
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 25
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
-          cache-read-only: true
-      - name: Probe screenshot test suite
-        run: |
-          set +e
-          ./gradlew :presentation:screens:testDebugScreenshotTestDefaultTestSuite > suite.log 2>&1; echo "suite exit=$?"
-          grep -E "tests completed|What went wrong|Execution failed|rror:|e: " -A3 suite.log | head -30
-          find presentation/screens/build -name "*.xml" -path "*ScreenshotTestDefault*" | head -1 | xargs -r grep -h -oE "<failure message=\"[^\"]{0,500}" | sort | uniq -c | head -10
