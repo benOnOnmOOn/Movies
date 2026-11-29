@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          lfs: true
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -41,14 +43,14 @@ jobs:
       - name: Update detekt baseline
         run: ./gradlew detektGenerateBaseline
 
-#      - name: Update screenshot test
-#        run: ./gradlew :presentation:screens:updateDebugScreenshotTest
+      - name: Update screenshot test
+        run: ./gradlew :presentation:screens:updateDebugScreenshotTest
 
       - name: Update dependency guard baseline
         run: ./gradlew dependencyGuardBaseline
 
-#      - name: Update android lint baseline
-#        run: ./gradlew updateLintBaseline
+      - name: Update android lint baseline
+        run: ./gradlew updateLintBaseline
 
       - name: Fix deps using dependency analysis gradle plugin
         run: ./gradlew fixDependencies
@@ -65,8 +67,8 @@ jobs:
       - name: Run detket plugin
         run: ./gradlew detektAll
 
-#      - name: Run android lint
-#        run: ./gradlew lint
+      - name: Run android lint
+        run: ./gradlew lint
 
       - name: Run ktlint format check
         run: ./gradlew ktlintCheck
@@ -83,8 +85,8 @@ jobs:
       - name: Run dependency guard check
         run: ./gradlew dependencyGuard
 
-#      - name: Run screenshotTest
-#        run: ./gradlew :presentation:screens:validateDebugScreenshotTest
+      - name: Run screenshotTest
+        run: ./gradlew :presentation:screens:validateDebugScreenshotTest
 
       - name: Upload coverage reports
         id: kover
