@@ -117,6 +117,7 @@ jobs:
           cache-read-only: true
       - name: Validate screenshots
         run: |
+          set +e
           ./gradlew :presentation:screens:validateDebugScreenshotTest --continue > screenshot.log 2>&1; echo "exit=$?"
           grep -vE "^> Task|^$" screenshot.log | tail -80
           find presentation/screens/build -path "*screenshot*" -name "*.xml" | head -5 | xargs -r cat | head -80
