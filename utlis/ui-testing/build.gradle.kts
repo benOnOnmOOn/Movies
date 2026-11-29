@@ -33,4 +33,6 @@ dependencies {
     //endregion
 
     implementation(libs.kotlin.stdlib)
+
+    lintChecks(libs.lint.slack.checks)
 }
