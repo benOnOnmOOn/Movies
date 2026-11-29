@@ -7,6 +7,8 @@ plugins {
     alias(libs.plugins.movies.strict.dependencies)
 }
 
+secrets("TMDB_API_KEY", "CURRENCY_API_KEY")
+
 android {
     testFixtures {
         enable = true

@@ -24,3 +24,15 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
         }
     }
 }
+
+fun Project.secrets(vararg names: String) {
+    extensions.configure<LibraryExtension> {
+        buildFeatures.buildConfig = true
+        names.forEach { name ->
+            val value = providers.gradleProperty(name)
+                .orElse(providers.environmentVariable(name))
+                .getOrElse("")
+            defaultConfig.buildConfigField("String", name, "\"$value\"")
+        }
+    }
+}
