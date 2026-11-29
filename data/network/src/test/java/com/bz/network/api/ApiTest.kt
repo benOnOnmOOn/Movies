@@ -12,6 +12,7 @@ import com.bz.network.api.service.MovieService
 import com.bz.network.utils.enqueueFromFile
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
+import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -43,6 +44,20 @@ internal class ApiTest {
         assertTrue(response.body() is MovieDetailsApiResponse)
         val body = response.body()
         assertEquals(EXPECTED_MOVIE_DETAILS, body)
+    }
+
+    @Test
+    fun `getMovieDetails parses budget and revenue above Int range`() = runTest {
+        mockWebServer.enqueue(
+            MockResponse().setBody("""{"id":969681,"budget":3000000000,"revenue":2523147515}""")
+        )
+
+        val body =
+            movieService.getMovieDetails(language = "en-US", apiKey = "api-key", movieId = 969681)
+                .body()
+
+        assertEquals(3_000_000_000L, body?.budget)
+        assertEquals(2_523_147_515L, body?.revenue)
     }
 
     @Test
