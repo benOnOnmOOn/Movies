@@ -2,6 +2,7 @@ package com.bz.network.repository
 
 import com.bz.dto.CurrencyDto
 import com.bz.dto.ExchangeRateDto
+import com.bz.movies.data.network.BuildConfig
 import com.bz.network.api.model.CurrenciesResponseModel
 import com.bz.network.api.model.ExchangeRateResponseModel
 import com.bz.network.api.service.CurrencyService
@@ -12,7 +13,6 @@ import com.bz.tools.throwOnMainThread
 import dagger.Lazy
 import javax.inject.Inject
 
-private const val AUTH_KEY = "cur_live_0VOoymI1vCKyBOKWLupNRIvd3LyzJABKz8V5CrhV"
 
 public interface CurrencyRepository {
     public suspend fun getAllCurrencies(): Result<List<CurrencyDto>>
@@ -32,7 +32,7 @@ internal class CurrencyRepositoryImpl @Inject constructor(
         internetConnectionChecker.get(),
         CurrenciesResponseModel::toCurrencyDto
     ) {
-        currencyService.get().getSupportedCurrencies(AUTH_KEY)
+        currencyService.get().getSupportedCurrencies(BuildConfig.CURRENCY_API_KEY)
     }
 
     override suspend fun getExchangeRate(baseCurrency: String): Result<List<ExchangeRateDto>> =
@@ -40,6 +40,6 @@ internal class CurrencyRepositoryImpl @Inject constructor(
             internetConnectionChecker.get(),
             ExchangeRateResponseModel::toExchangeRateDto
         ) {
-            currencyService.get().getExchangeRate(AUTH_KEY, baseCurrency)
+            currencyService.get().getExchangeRate(BuildConfig.CURRENCY_API_KEY, baseCurrency)
         }
 }

@@ -7,6 +7,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+  CURRENCY_API_KEY: ${{ secrets.CURRENCY_API_KEY }}
+
 jobs:
   gradle:
     runs-on: ubuntu-latest

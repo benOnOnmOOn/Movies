@@ -23,7 +23,10 @@ internal object ApiModule {
         throwOnMainThread()
         return OkHttpClient.Builder()
             .addInterceptor(
-                HttpLoggingInterceptor().apply { setLevel(HttpLoggingInterceptor.Level.BODY) }
+                HttpLoggingInterceptor().apply {
+                    setLevel(HttpLoggingInterceptor.Level.BODY)
+                    redactQueryParams("api_key", "apikey")
+                }
             )
             .apply { extraInterceptors.forEach(::addInterceptor) }
             .socketFactory(DelegatingSocketFactory())

@@ -7,7 +7,18 @@ plugins {
     alias(libs.plugins.movies.strict.dependencies)
 }
 
+fun secret(name: String): String = providers.gradleProperty(name)
+    .orElse(providers.environmentVariable(name))
+    .getOrElse("")
+
 android {
+    buildFeatures {
+        buildConfig = true
+    }
+    defaultConfig {
+        buildConfigField("String", "TMDB_API_KEY", "\"${secret("TMDB_API_KEY")}\"")
+        buildConfigField("String", "CURRENCY_API_KEY", "\"${secret("CURRENCY_API_KEY")}\"")
+    }
     testFixtures {
         enable = true
     }
