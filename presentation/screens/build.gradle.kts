@@ -28,6 +28,14 @@ android {
             dependencies {
                 implementation(libs.androidx.compose.screenshot.validation.api)
                 implementation(libs.androidx.compose.ui.tooling)
+                implementation(
+                    files(
+                        layout.buildDirectory.file(
+                            "intermediates/compile_and_runtime_r_class_jar/debugScreenshotTest/" +
+                                "processDebugScreenshotTestResources/R.jar"
+                        )
+                    )
+                )
             }
         }
     }

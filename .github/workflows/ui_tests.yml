@@ -125,9 +125,5 @@ jobs:
         run: |
           set +e
           ./gradlew :presentation:screens:testDebugScreenshotTestDefaultTestSuite > suite.log 2>&1; echo "suite exit=$?"
-          grep -E "tests completed|What went wrong" suite.log
-          for j in $(find presentation/screens/build -name "*.jar" -path "*R*"); do n=$(unzip -l "$j" | grep -c "poolingcontainer/R"); echo "$j pooling=$n"; done
-          ls presentation/screens/build/intermediates | head -80
-          ./gradlew :presentation:screens:testDebugScreenshotTestDefaultTestSuite -Pandroid.nonTransitiveRClass=false > suite2.log 2>&1; echo "suite2 exit=$?"
-          grep -E "tests completed|What went wrong|Execution failed" suite2.log
-          find presentation/screens/build -name "*.xml" -path "*ScreenshotTestDefault*" | head -1 | xargs -r grep -h -oE "<failure message=\"[^\"]{0,400}" | sort | uniq -c | head -10
+          grep -E "tests completed|What went wrong|Execution failed|rror:|e: " -A3 suite.log | head -30
+          find presentation/screens/build -name "*.xml" -path "*ScreenshotTestDefault*" | head -1 | xargs -r grep -h -oE "<failure message=\"[^\"]{0,500}" | sort | uniq -c | head -10
