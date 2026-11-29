@@ -123,10 +123,10 @@ dependencies {
     androidTestImplementation(libs.junit4)
     androidTestImplementation(libs.leakcanary.android.instrumentation)
     androidTestImplementation(libs.mockwebserver)
-    androidTestImplementation(testFixtures(projects.data.network))
     androidTestImplementation(libs.kotlinx.coroutines.core)
     kspAndroidTest(libs.hilt.android.compiler)
     implementation(libs.kotlinx.coroutines.core)
+  androidTestImplementation(project(":data:okhttp"))
 }
 
 dependencyGuard {
