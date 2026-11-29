@@ -48,7 +48,7 @@ jobs:
         run: ./gradlew detektGenerateBaseline
 
       - name: Update screenshot test
-        run: ./gradlew :presentation:screens:updateScreenshotTestDefaultDebugTestSuite
+        run: ./gradlew :presentation:screens:updateDebugScreenshotTestDefaultTestSuite
 
       - name: Update dependency guard baseline
         run: ./gradlew dependencyGuardBaseline
@@ -90,7 +90,7 @@ jobs:
         run: ./gradlew dependencyGuard
 
       - name: Run screenshotTest
-        run: ./gradlew :presentation:screens:testScreenshotTestDefaultDebugTestSuite
+        run: ./gradlew :presentation:screens:testDebugScreenshotTestDefaultTestSuite
 
       - name: Upload coverage reports
         id: kover
