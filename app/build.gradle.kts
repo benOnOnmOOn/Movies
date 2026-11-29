@@ -116,11 +116,11 @@ dependencies {
     androidTestImplementation(libs.hilt.android.testing)
     androidTestImplementation(libs.junit4)
     androidTestImplementation(libs.leakcanary.android.instrumentation)
+    androidTestImplementation(projects.data.okhttp)
     androidTestImplementation(projects.utlis.uiTesting)
     androidTestImplementation(libs.kotlinx.coroutines.core)
     kspAndroidTest(libs.hilt.android.compiler)
     implementation(libs.kotlinx.coroutines.core)
-  androidTestImplementation(project(":data:okhttp"))
 }
 
 dependencyGuard {
