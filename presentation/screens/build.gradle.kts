@@ -6,7 +6,6 @@ plugins {
     alias(libs.plugins.movies.strict.dependencies)
     alias(libs.plugins.movies.kover)
     alias(libs.plugins.movies.ktlint)
-    alias(libs.plugins.androidx.compose.screenshot)
     alias(libs.plugins.kotlin.serialization)
 //    alias(libs.plugins.compose.stability.analyzer)
 }
@@ -21,7 +20,16 @@ kotlin {
 }
 
 android {
-    experimentalProperties["android.experimental.enableScreenshotTest"] = true
+    testOptions {
+        screenshotTests.create("screenshotTest") {
+            engineVersion = libs.versions.androidx.compose.screenshot.get()
+            targetVariants.add("debug")
+            dependencies {
+                implementation(libs.androidx.compose.screenshot.validation.api)
+                implementation(libs.androidx.compose.ui.tooling)
+            }
+        }
+    }
 }
 
 dependencies {
@@ -95,9 +103,6 @@ dependencies {
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
     implementation(libs.hilt.core)
     testImplementation(libs.mockk.core)
-
-    screenshotTestImplementation(libs.androidx.compose.screenshot.validation.api)
-    screenshotTestImplementation(libs.androidx.compose.ui.tooling)
 }
 
 // composeStabilityAnalyzer {
