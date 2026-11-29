@@ -18,7 +18,7 @@ private const val AMAZON_RSA_2048_M04_PIN = "sha256/G9LNNAql897egYsabashkzUCTEJk
 private const val AMAZON_ROOT_CA_1_PIN = "sha256/++MBgDH5WGvL9Bcn5Be30cRcL0f5O+NyoXuWtQdX1aI="
 
 private const val CURRENCY_HOST = "api.currencyapi.com"
-private const val GOOGLE_TRUST_SERVICES_WE1_PIN = "sha256/kIdp6NNEd8wsugYyyIYFsi1ylMCED3hZbSR8ZFsa/A4="
+private const val GTS_WE1_PIN = "sha256/kIdp6NNEd8wsugYyyIYFsi1ylMCED3hZbSR8ZFsa/A4="
 private const val GTS_ROOT_R4_PIN = "sha256/mEflZT5enoR1FuXLgYYGqnVEoZvmf9c2bVBpiOjYQ0c="
 
 @Module
@@ -35,7 +35,7 @@ internal object ApiModule {
             .certificatePinner(
                 CertificatePinner.Builder()
                     .add(MOVIES_HOST, AMAZON_RSA_2048_M04_PIN, AMAZON_ROOT_CA_1_PIN)
-                    .add(CURRENCY_HOST, GOOGLE_TRUST_SERVICES_WE1_PIN, GTS_ROOT_R4_PIN)
+                    .add(CURRENCY_HOST, GTS_WE1_PIN, GTS_ROOT_R4_PIN)
                     .build()
             )
             .socketFactory(DelegatingSocketFactory())
