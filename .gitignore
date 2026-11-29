@@ -13,3 +13,7 @@ local.properties
 /.kotlin/
 /build-logic/.gradle/
 /build-logic/convention/build/
+
+logcat.txt
+monkey.txt
+monkey-logcat.txt
