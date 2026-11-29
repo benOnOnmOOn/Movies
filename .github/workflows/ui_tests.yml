@@ -85,7 +85,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Build app
-        run: ./gradlew :app-lite:assembleDebug
+        run: ./gradlew :app:assembleDebug
 
       - name: Run monkey for 1 minute
         uses: reactivecircus/android-emulator-runner@v2
@@ -96,7 +96,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: >-
-            ./gradlew :app-lite:installDebug;
+            ./gradlew :app:installDebug;
             adb logcat -c;
             timeout 60 adb shell monkey -p com.bz.movies --ignore-crashes --ignore-timeouts --pct-syskeys 0 --throttle 50 -v 1000000 > monkey.txt 2>&1;
             adb logcat -d > monkey-logcat.txt;

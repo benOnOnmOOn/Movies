@@ -33,7 +33,6 @@ android {
 extensions.findByType<DependencyAnalysisSubExtension>()?.apply {
     issues {
         onUnusedDependencies { exclude(projects.utlis.leakstub) }
-        onUnusedDependencies { exclude(projects.utlis.leakcanary) }
     }
 }
 dependencies {
@@ -55,8 +54,7 @@ dependencies {
         add("kover", projects.data.datastore)
     }
 
-    debugRuntimeOnly(projects.utlis.leakcanary)
-    releaseRuntimeOnly(projects.utlis.leakstub)
+    runtimeOnly(projects.utlis.leakstub)
 
     debugImplementation(projects.data.okhttp)
     releaseImplementation(projects.data.cronet)
