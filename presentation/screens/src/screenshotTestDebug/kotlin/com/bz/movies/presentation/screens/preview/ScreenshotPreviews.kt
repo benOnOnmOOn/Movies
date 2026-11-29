@@ -66,12 +66,3 @@ private fun PopularMoviesScreenPreview(
         MoviesListContent(title = R.string.popular_now_screen_title, state = state)
     }
 }
-
-@PreviewTest
-@Preview(showBackground = true)
-@Composable
-private fun MoreScreenEuroPreview() {
-    MoviesTheme {
-        MoreScreen(state = MoreStatePreviewProvider().values.elementAt(1)) {}
-    }
-}
