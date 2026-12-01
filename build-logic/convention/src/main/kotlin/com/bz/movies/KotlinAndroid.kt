@@ -58,7 +58,9 @@ fun ApplicationExtension.baseAppConfig() {
 
 //region Global android configuration
 internal fun CommonExtension.defaultBaseConfig() {
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
     buildToolsVersion = "37.0.0"
 
     compileOptions.sourceCompatibility = JavaVersion.VERSION_25
