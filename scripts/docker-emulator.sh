@@ -40,7 +40,6 @@ docker run --rm "${tty_flags[@]}" \
     --group-add "$(stat -c %g /dev/kvm)" \
     -e TMDB_API_KEY -e CURRENCY_API_KEY \
     -v "$PWD":/workspace \
-    -v /workspace/.gradle \
     -v movies-gradle-cache:/home/dev/.gradle \
     "${local_properties[@]}" \
     "$IMAGE" "${cmd[@]}"
