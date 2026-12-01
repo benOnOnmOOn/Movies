@@ -34,11 +34,19 @@ android {
                             "intermediates/compile_and_runtime_r_class_jar/debugScreenshotTest/" +
                                 "processDebugScreenshotTestResources/R.jar"
                         )
-                    ).builtBy("processDebugScreenshotTestResources")
+                    )
                 )
             }
         }
     }
+}
+
+tasks.named {
+    it.startsWith("compileDebugScreenshotTest") ||
+        it.startsWith("kspDebugScreenshotTest") ||
+        it.endsWith("ScreenshotTestDefaultTestSuite")
+}.configureEach {
+    dependsOn("processDebugScreenshotTestResources")
 }
 
 dependencies {
