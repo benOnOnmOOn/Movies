@@ -3,6 +3,7 @@
 # Usage:
 #   scripts/docker-emulator.sh               instrumented tests (scripts/run-ui-tests.sh)
 #   scripts/docker-emulator.sh monkey [sec]  monkey test (scripts/run-monkey.sh)
+#   scripts/docker-emulator.sh app [module]  build, install and launch the app (scripts/run-app.sh)
 #   scripts/docker-emulator.sh shell         interactive shell with the emulator running
 set -euo pipefail
 
@@ -20,8 +21,9 @@ docker build -t "$IMAGE" docker/emulator
 case "${1:-ui}" in
     ui) cmd=(scripts/run-ui-tests.sh) ;;
     monkey) cmd=(scripts/run-monkey.sh "${2:-60}") ;;
+    app) cmd=(scripts/run-app.sh "${2:-app}") ;;
     shell) cmd=(bash) ;;
-    *) echo "Unknown command: $1 (expected ui, monkey or shell)" >&2; exit 1 ;;
+    *) echo "Unknown command: $1 (expected ui, monkey, app or shell)" >&2; exit 1 ;;
 esac
 
 tty_flags=()

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Builds, installs and launches the app, booting the slim emulator first if nothing is connected.
+# Saves a screenshot of the running app to app-screenshot.png.
 # Usage: scripts/run-app.sh [app|app-lite]
 set -euo pipefail
 
@@ -13,4 +14,7 @@ if [ -z "$(adb devices | sed -n '2,$p' | grep -w device)" ]; then
 fi
 
 ./gradlew ":${MODULE}:installDebug"
-adb shell am start -n com.bz.movies/.presentation.MainActivity
+adb shell am start -W -n com.bz.movies/.presentation.MainActivity
+sleep "${SCREENSHOT_DELAY:-10}"
+adb exec-out screencap -p > app-screenshot.png
+echo "Screenshot: app-screenshot.png"

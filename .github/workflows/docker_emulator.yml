@@ -31,7 +31,11 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      - name: Run app
+        run: ./scripts/docker-emulator.sh app
+
       - name: Instrumented tests
+        if: always()
         run: ./scripts/docker-emulator.sh ui
 
       - name: Monkey
@@ -50,3 +54,4 @@ jobs:
             logcat.txt
             monkey.txt
             monkey-logcat.txt
+            app-screenshot.png
