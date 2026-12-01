@@ -3,7 +3,6 @@ FROM eclipse-temurin:25-jdk-noble
 ARG CMDLINE_TOOLS_VERSION=13114758
 ARG AVDSLIM_VERSION=v1.0.17
 ARG API_LEVEL=35
-ARG COMPILE_SDK=37
 ARG BUILD_TOOLS=36.0.0
 
 ENV ANDROID_HOME=/opt/android-sdk \
@@ -31,7 +30,6 @@ RUN curl -fsSL -o /tmp/cmdline-tools.zip \
     && sdkmanager --install \
         "platform-tools" \
         "emulator" \
-        "platforms;android-${COMPILE_SDK}" \
         "build-tools;${BUILD_TOOLS}" \
         "system-images;android-${API_LEVEL};google_apis;x86_64" > /dev/null
 
