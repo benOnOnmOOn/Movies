@@ -34,7 +34,7 @@ android {
                             "intermediates/compile_and_runtime_r_class_jar/debugScreenshotTest/" +
                                 "processDebugScreenshotTestResources/R.jar"
                         )
-                    )
+                    ).builtBy("processDebugScreenshotTestResources")
                 )
             }
         }
