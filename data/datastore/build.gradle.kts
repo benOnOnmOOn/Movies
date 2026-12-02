@@ -33,6 +33,8 @@ dependencies {
 
     releaseImplementation(libs.kermit.core)
 
+    runtimeOnly(libs.kotlinx.coroutines.android)
+
     testImplementation(libs.junit.api)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.mockk)
