@@ -118,12 +118,11 @@ com.google.dagger:dagger:2.60.1
 com.google.dagger:hilt-android:2.60.1
 com.google.dagger:hilt-core:2.60.1
 com.google.guava:listenablefuture:1.0
-com.squareup.moshi:moshi:1.15.2
 com.squareup.okhttp3:okhttp-android:5.5.0
 com.squareup.okhttp3:okhttp:5.5.0
 com.squareup.okio:okio-jvm:3.18.1
 com.squareup.okio:okio:3.18.1
-com.squareup.retrofit2:converter-moshi:3.0.0
+com.squareup.retrofit2:converter-kotlinx-serialization:3.0.0
 com.squareup.retrofit2:retrofit:3.0.0
 io.coil-kt.coil3:coil-android:3.6.2
 io.coil-kt.coil3:coil-compose-android:3.6.2
@@ -175,7 +174,7 @@ org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.11.0
 org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0
 org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.12.0
 org.jetbrains.kotlinx:kotlinx-serialization-core:1.12.0
-org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:1.7.3
-org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3
+org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:1.12.0
+org.jetbrains.kotlinx:kotlinx-serialization-json:1.12.0
 org.jetbrains:annotations:23.0.0
 org.jspecify:jspecify:1.0.0

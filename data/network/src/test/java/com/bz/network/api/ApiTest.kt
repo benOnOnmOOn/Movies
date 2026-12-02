@@ -18,7 +18,6 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import retrofit2.Retrofit
-import retrofit2.converter.moshi.MoshiConverterFactory
 
 internal class ApiTest {
     private val mockWebServer = MockWebServer()
@@ -27,7 +26,7 @@ internal class ApiTest {
         Retrofit
             .Builder()
             .client(OkHttpClient())
-            .addConverterFactory(MoshiConverterFactory.create())
+            .addConverterFactory(jsonConverterFactory())
             .baseUrl(mockWebServer.url("/"))
             .build()
 

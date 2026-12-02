@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.movies.kover)
     alias(libs.plugins.movies.ktlint)
     alias(libs.plugins.movies.strict.dependencies)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 secrets("TMDB_API_KEY", "CURRENCY_API_KEY")
@@ -18,7 +19,6 @@ android {
 dependencies {
     api(projects.data.dto)
     implementation(projects.utlis.android)
-    ksp(libs.moshi.kotlin.codegen)
 
     lintChecks(libs.lint.slack.checks)
 
@@ -31,9 +31,9 @@ dependencies {
     compileOnly(libs.javax.inject)
     //
 
-    implementation(libs.moshi)
-
-    implementation(libs.moshi.converter)
+    implementation(libs.kotlinx.serialization.core)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.retrofit.converter.kotlinx.serialization)
     api(libs.okhttp)
     api(libs.retrofit)
 

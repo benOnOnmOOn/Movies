@@ -1,12 +1,12 @@
 package com.bz.network.api.model
 
-import com.squareup.moshi.Json
-import com.squareup.moshi.JsonClass
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
-@JsonClass(generateAdapter = true)
+@Serializable
 internal data class PopularMoviesPageApiResponse(
     val page: Int,
-    @param:Json(name = "results") val movies: List<MovieApiResponse>,
-    @param:Json(name = "total_pages") val totalPages: Int,
-    @param:Json(name = "total_results") val totalResults: Int
+    @SerialName("results") val movies: List<MovieApiResponse>,
+    @SerialName("total_pages") val totalPages: Int,
+    @SerialName("total_results") val totalResults: Int
 )

@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import retrofit2.Retrofit
-import retrofit2.converter.moshi.MoshiConverterFactory
 
 class CurrencyApiTest {
     private val mockWebServer = MockWebServer()
@@ -23,7 +22,7 @@ class CurrencyApiTest {
         Retrofit
             .Builder()
             .client(OkHttpClient())
-            .addConverterFactory(MoshiConverterFactory.create())
+            .addConverterFactory(jsonConverterFactory())
             .baseUrl(mockWebServer.url("/"))
             .build()
 
