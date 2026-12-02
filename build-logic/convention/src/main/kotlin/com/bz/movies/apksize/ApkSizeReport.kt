@@ -33,14 +33,14 @@ internal class ApkSizeReport(
         )
         appendLine()
         appendLine(
-            "| Dependency | Origin | Kept classes | Kept class bytes | Java res | " +
-                "Native | Assets | Keep rules (broad) | Total |"
+            "| Dependency | Origin | Kept classes | Kept methods | Kept class bytes | " +
+                "Java res | Native | Assets | Keep rules (broad) | Total |"
         )
-        appendLine("|:-|:-|-:|-:|-:|-:|-:|-:|-:|")
+        appendLine("|:-|:-|-:|-:|-:|-:|-:|-:|-:|-:|")
         shipped.forEach { row ->
             appendLine(
                 "| ${row.key} | ${graph.origin(row.key)} " +
-                    "| ${row.keptClasses}/${row.totalClasses} " +
+                    "| ${row.keptClasses}/${row.totalClasses} | ${row.keptMethods} " +
                     "| ${row.keptClassBytes.kb()} | ${row.javaResBytes.kb()} " +
                     "| ${row.nativeBytes.kb()} | ${row.assetBytes.kb()} " +
                     "| ${row.keepRules} (${row.broadKeepRules}) | ${row.apkBytes.kb()} |"

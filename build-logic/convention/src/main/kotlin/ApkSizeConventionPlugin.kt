@@ -32,6 +32,7 @@ class ApkSizeConventionPlugin : Plugin<Project> {
                             mappingFile.set(
                                 variant.artifacts.get(SingleArtifact.OBFUSCATION_MAPPING_FILE)
                             )
+                            apkDirectory.set(variant.artifacts.get(SingleArtifact.APK))
                             listOf(classes, javaRes, jni, assets, keepRules).forEach {
                                 artifactFiles.from(it.artifactFiles)
                             }

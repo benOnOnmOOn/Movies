@@ -1,15 +1,19 @@
 package com.bz.movies.apksize
 
 import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.util.zip.ZipFile
 import org.gradle.api.DefaultTask
 import org.gradle.api.artifacts.result.ResolvedComponentResult
 import org.gradle.api.artifacts.result.ResolvedDependencyResult
 import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputDirectory
 import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.OutputFile
@@ -24,6 +28,10 @@ abstract class ApkSizeReportTask : DefaultTask() {
     @get:InputFile
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val mappingFile: RegularFileProperty
+
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val apkDirectory: DirectoryProperty
 
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.ABSOLUTE)
@@ -52,7 +60,9 @@ abstract class ApkSizeReportTask : DefaultTask() {
 
     @TaskAction
     fun report() {
-        val keptClasses = readKeptClasses(mappingFile.get().asFile)
+        val obfuscatedToOriginal = readMapping(mappingFile.get().asFile)
+        val keptClasses = obfuscatedToOriginal.values.toSet()
+        val keptMethods = dexMethodCounts(apkDirectory.get().asFile, obfuscatedToOriginal)
         val graph = DependencyGraph.from(rootComponent.get())
         val stats = linkedMapOf<String, DependencyStats>()
         fun statsFor(key: String) = stats.getOrPut(key) { DependencyStats(key) }
@@ -64,6 +74,7 @@ abstract class ApkSizeReportTask : DefaultTask() {
                 if (className in keptClasses) {
                     dependency.keptClasses++
                     dependency.keptClassBytes += size
+                    dependency.keptMethods += keptMethods[className] ?: 0
                 }
             }
         }
@@ -109,6 +120,7 @@ internal const val ARTIFACT_SEPARATOR = "\t"
 internal class DependencyStats(val key: String) {
     var totalClasses = 0
     var keptClasses = 0
+    var keptMethods = 0
     var keptClassBytes = 0L
     var javaResBytes = 0L
     var nativeBytes = 0L
@@ -123,13 +135,12 @@ internal class DependencyStats(val key: String) {
 internal class DependencyGraph(
     val root: String,
     val projects: Set<String>,
-    val declared: Set<String>,
-    val pulledInBy: Map<String, Set<String>>
+    val declared: Set<String>
 ) {
-    fun origin(key: String): String = when {
-        key in projects -> "project"
-        key in declared -> "declared"
-        else -> "transitive via " + pulledInBy[key].orEmpty().sorted().joinToString()
+    fun origin(key: String): String = when (key) {
+        in projects -> "project"
+        in declared -> "declared"
+        else -> "transitive"
     }
 
     companion object {
@@ -149,33 +160,110 @@ internal class DependencyGraph(
                 queue += selected
             }
             val declared = projects.flatMap { children[it].orEmpty() }.toSet() - projects
-            val pulledInBy = mutableMapOf<String, MutableSet<String>>()
-            declared.forEach { start ->
-                val seen = mutableSetOf(start)
-                val pending = ArrayDeque(listOf(start))
-                while (pending.isNotEmpty()) {
-                    children[pending.removeFirst()].orEmpty()
-                        .filter { it !in projects && seen.add(it) }
-                        .forEach {
-                            pulledInBy.getOrPut(it) { mutableSetOf() } += start
-                            pending += it
-                        }
-                }
-            }
-            return DependencyGraph(root.id.dependencyKey(), projects, declared, pulledInBy)
+            return DependencyGraph(root.id.dependencyKey(), projects, declared)
         }
     }
 }
 
-private fun readKeptClasses(mapping: File): Set<String> {
-    val kept = HashSet<String>()
+private fun readMapping(mapping: File): Map<String, String> {
+    val obfuscatedToOriginal = HashMap<String, String>()
     mapping.forEachLine { line ->
         if (line.isNotEmpty() && !line[0].isWhitespace() && line[0] != '#') {
             val arrow = line.indexOf(" -> ")
-            if (arrow > 0) kept += line.substring(0, arrow)
+            if (arrow > 0) {
+                val obfuscated = line.substring(arrow + MAPPING_ARROW.length).removeSuffix(":")
+                obfuscatedToOriginal[obfuscated] = line.substring(0, arrow)
+            }
         }
     }
-    return kept
+    return obfuscatedToOriginal
+}
+
+private const val MAPPING_ARROW = " -> "
+
+private val DEX_ENTRY = Regex("""classes\d*\.dex""")
+
+private fun dexMethodCounts(
+    apkDirectory: File,
+    obfuscatedToOriginal: Map<String, String>
+): Map<String, Int> =
+    buildMap {
+        apkDirectory.walkTopDown().filter { it.isFile && it.extension == "apk" }.forEach { apk ->
+            ZipFile(apk).use { zip ->
+                zip.entries().asSequence().filter { DEX_ENTRY.matches(it.name) }.forEach { entry ->
+                    val bytes = zip.getInputStream(entry).use { it.readBytes() }
+                    DexFile(bytes).classMethodCounts().forEach { (name, methods) ->
+                        put(obfuscatedToOriginal[name] ?: name, methods)
+                    }
+                }
+            }
+        }
+    }
+
+private class DexFile(private val bytes: ByteArray) {
+    private val buffer = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
+
+    fun classMethodCounts(): List<Pair<String, Int>> {
+        val classDefsSize = buffer.getInt(CLASS_DEFS_SIZE)
+        val classDefsOff = buffer.getInt(CLASS_DEFS_OFF)
+        return List(classDefsSize) { index ->
+            val classDef = classDefsOff + index * CLASS_DEF_SIZE
+            val typeIdx = buffer.getInt(classDef)
+            className(typeIdx) to methodCount(buffer.getInt(classDef + CLASS_DATA_OFF))
+        }
+    }
+
+    private fun className(typeIdx: Int): String {
+        val stringIdx = buffer.getInt(buffer.getInt(TYPE_IDS_OFF) + typeIdx * Int.SIZE_BYTES)
+        val stringIdOff = buffer.getInt(STRING_IDS_OFF) + stringIdx * Int.SIZE_BYTES
+        val stringDataOff = buffer.getInt(stringIdOff)
+        var position = readUleb128(stringDataOff).second
+        val start = position
+        while (bytes[position] != 0.toByte()) position++
+        return String(bytes, start, position - start, Charsets.UTF_8)
+            .removePrefix("L")
+            .removeSuffix(";")
+            .replace('/', '.')
+    }
+
+    private fun methodCount(classDataOff: Int): Int {
+        if (classDataOff == 0) return 0
+        var position = classDataOff
+        val sizes = IntArray(CLASS_DATA_SIZES) {
+            val (value, next) = readUleb128(position)
+            position = next
+            value
+        }
+        return sizes[DIRECT_METHODS] + sizes[VIRTUAL_METHODS]
+    }
+
+    private fun readUleb128(start: Int): Pair<Int, Int> {
+        var result = 0
+        var shift = 0
+        var position = start
+        while (true) {
+            val byte = bytes[position++].toInt() and BYTE_MASK
+            result = result or ((byte and ULEB_VALUE_MASK) shl shift)
+            if (byte and ULEB_CONTINUATION == 0) return result to position
+            shift += ULEB_SHIFT
+        }
+    }
+
+    private companion object {
+        const val STRING_IDS_OFF = 0x3C
+        const val TYPE_IDS_OFF = 0x44
+        const val CLASS_DEFS_SIZE = 0x60
+        const val CLASS_DEFS_OFF = 0x64
+        const val CLASS_DEF_SIZE = 0x20
+        const val CLASS_DATA_OFF = 0x18
+        const val CLASS_DATA_SIZES = 4
+        const val DIRECT_METHODS = 2
+        const val VIRTUAL_METHODS = 3
+        const val BYTE_MASK = 0xFF
+        const val ULEB_VALUE_MASK = 0x7F
+        const val ULEB_CONTINUATION = 0x80
+        const val ULEB_SHIFT = 7
+    }
 }
 
 private fun classEntries(file: File): Sequence<Pair<String, Long>> = when {
