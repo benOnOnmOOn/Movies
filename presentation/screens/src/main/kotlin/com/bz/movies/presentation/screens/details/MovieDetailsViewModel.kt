@@ -36,7 +36,9 @@ internal class MovieDetailsViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val movieRepository: Lazy<MovieRepository>
 ) : ViewModel() {
-    private val movieId: Int = checkNotNull(savedStateHandle.get<Int>(MOVIE_ID_ARG))
+    private val movieId: Int = checkNotNull(savedStateHandle.get<Int>(MOVIE_ID_ARG)) {
+        "Missing $MOVIE_ID_ARG argument"
+    }
 
     private val _state = MutableStateFlow(MovieDetailState())
     val state: StateFlow<MovieDetailState> = _state.asStateFlow()

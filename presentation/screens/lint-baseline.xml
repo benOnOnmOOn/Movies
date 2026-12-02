@@ -1,26 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <issues format="6" by="lint 9.5.1" type="baseline" client="gradle" dependencies="false" name="AGP (9.5.1)" variant="all" version="9.5.1">
 
-    <issue
-        id="DeprecatedCall"
-        message="androidx.core.os.BundleKt.bundleOf is deprecated; consider using an alternative."
-        errorLine1="                        bundleOf(MovieDetailsViewModel.MOVIE_ID_ARG to route.id)"
-        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/kotlin/com/bz/movies/presentation/navigation/MoviesNavHost.kt"
-            line="40"
-            column="25"/>
-    </issue>
-
-    <issue
-        id="ExceptionMessage"
-        message="Please specify a `lazyMessage` param for checkNotNull"
-        errorLine1="    private val movieId: Int = checkNotNull(savedStateHandle.get&lt;Int>(MOVIE_ID_ARG))"
-        errorLine2="                               ~~~~~~~~~~~~">
-        <location
-            file="src/main/kotlin/com/bz/movies/presentation/screens/details/MovieDetailsViewModel.kt"
-            line="39"
-            column="32"/>
-    </issue>
-
 </issues>
