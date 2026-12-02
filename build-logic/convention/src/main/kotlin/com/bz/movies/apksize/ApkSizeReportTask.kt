@@ -211,10 +211,10 @@ private fun fileBytes(file: File, include: (File) -> Boolean): Long = when {
 }
 
 private fun keepRules(file: File): List<String> {
-    val files = if (file.isDirectory) {
-        file.walkTopDown().filter { it.isFile }.toList()
-    } else {
-        listOf(file)
+    val files = when {
+        file.isDirectory -> file.walkTopDown().filter { it.isFile }.toList()
+        file.isFile -> listOf(file)
+        else -> emptyList()
     }
     return files.flatMap { it.readLines() }
         .map { it.trim() }
