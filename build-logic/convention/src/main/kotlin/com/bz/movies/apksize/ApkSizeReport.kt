@@ -27,9 +27,9 @@ internal class ApkSizeReport(
         appendLine("# Release APK size by dependency")
         appendLine()
         appendLine(
-            "Sizes are uncompressed bytes before dexing and APK compression: " +
-                "classes that survived R8, Java resources, native libraries (all ABIs) " +
-                "and assets. Use them to rank dependencies, not as exact APK sizes."
+            "Sizes are uncompressed bytes. Kept class bytes are class files that " +
+                "survived R8, measured before dexing. Java resources, native libraries " +
+                "and assets count only files that are packaged in the APK."
         )
         appendLine()
         appendLine(

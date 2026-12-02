@@ -63,6 +63,8 @@ abstract class ApkSizeReportTask : DefaultTask() {
         val obfuscatedToOriginal = readMapping(mappingFile.get().asFile)
         val keptClasses = obfuscatedToOriginal.values.toSet()
         val keptMethods = dexMethodCounts(apkDirectory.get().asFile, obfuscatedToOriginal)
+        val unclaimedApkEntries = apkEntrySizes(apkDirectory.get().asFile).toMutableMap()
+        fun claim(apkPath: String): Long = unclaimedApkEntries.remove(apkPath) ?: 0L
         val graph = DependencyGraph.from(rootComponent.get())
         val stats = linkedMapOf<String, DependencyStats>()
         fun statsFor(key: String) = stats.getOrPut(key) { DependencyStats(key) }
@@ -79,13 +81,17 @@ abstract class ApkSizeReportTask : DefaultTask() {
             }
         }
         artifacts(javaResArtifacts).forEach { (key, file) ->
-            statsFor(key).javaResBytes += nonClassBytes(file)
+            statsFor(key).javaResBytes += relativePaths(file)
+                .filter { !it.endsWith(".class") }
+                .sumOf { claim(it) }
         }
         artifacts(jniArtifacts).forEach { (key, file) ->
-            statsFor(key).nativeBytes += fileBytes(file) { it.extension == "so" }
+            statsFor(key).nativeBytes += relativePaths(file)
+                .filter { it.endsWith(".so") }
+                .sumOf { claim("lib/" + it.split('/').takeLast(2).joinToString("/")) }
         }
         artifacts(assetsArtifacts).forEach { (key, file) ->
-            statsFor(key).assetBytes += fileBytes(file) { true }
+            statsFor(key).assetBytes += relativePaths(file).sumOf { claim("assets/$it") }
         }
         artifacts(keepRulesArtifacts).forEach { (key, file) ->
             val rules = keepRules(file)
@@ -276,12 +282,18 @@ private fun classEntries(file: File): Sequence<Pair<String, Long>> = when {
     else -> emptySequence()
 }
 
-private fun nonClassBytes(file: File): Long = when {
-    file.isDirectory -> fileBytes(file) { it.extension != "class" }
-    file.isFile && file.extension == "jar" -> zipEntries(file)
-        .filter { (name, _) -> !name.endsWith(".class") }
-        .sumOf { (_, size) -> size }
-    else -> 0L
+private fun relativePaths(file: File): Sequence<String> = when {
+    file.isDirectory -> file.walkTopDown()
+        .filter { it.isFile }
+        .map { it.relativeTo(file).invariantSeparatorsPath }
+    file.isFile && file.extension == "jar" -> zipEntries(file).map { (name, _) -> name }
+    else -> emptySequence()
+}
+
+private fun apkEntrySizes(apkDirectory: File): Map<String, Long> = buildMap {
+    apkDirectory.walkTopDown().filter { it.isFile && it.extension == "apk" }.forEach { apk ->
+        zipEntries(apk).forEach { (name, size) -> put(name, size) }
+    }
 }
 
 private fun zipEntries(file: File): Sequence<Pair<String, Long>> = ZipFile(file).use { zip ->
@@ -290,12 +302,6 @@ private fun zipEntries(file: File): Sequence<Pair<String, Long>> = ZipFile(file)
         .map { it.name to it.size.coerceAtLeast(0L) }
         .toList()
         .asSequence()
-}
-
-private fun fileBytes(file: File, include: (File) -> Boolean): Long = when {
-    file.isDirectory -> file.walkTopDown().filter { it.isFile && include(it) }.sumOf { it.length() }
-    file.isFile && include(file) -> file.length()
-    else -> 0L
 }
 
 private fun keepRules(file: File): List<String> {
