@@ -1,5 +1,3 @@
-import com.autonomousapps.DependencyAnalysisSubExtension
-
 plugins {
     alias(libs.plugins.movies.dependency.analysis)
 //    alias(libs.plugins.dexcount)
@@ -59,12 +57,10 @@ android {
     }
 }
 
-extensions.findByType<DependencyAnalysisSubExtension>()?.apply {
-    issues {
-        onUnusedDependencies { exclude(projects.utlis.leakstub) }
-        onUnusedDependencies { exclude(projects.data.network) }
-    }
-}
+suppressUnusedDependencies(
+    projects.utlis.leakstub,
+    projects.data.network
+)
 
 dependencies {
 
