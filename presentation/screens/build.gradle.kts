@@ -36,8 +36,7 @@ android {
                         )
                     )
                 )
-              implementation("androidx.compose.runtime:runtime-saveable:1.12.0")
-}
+            }
         }
     }
 }
@@ -76,6 +75,7 @@ dependencies {
     implementation(libs.androidx.collection.jvm)
     implementation(libs.androidx.compose.foundation.android)
     compileOnly(libs.androidx.compose.runtime.annotation)
+    implementation(libs.androidx.compose.runtime.saveable)
     implementation(libs.androidx.compose.ui.graphics.android)
     implementation(libs.androidx.compose.ui.text.android)
     implementation(libs.androidx.compose.ui.unit.android)
@@ -83,6 +83,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.savedstate)
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.coil.compose)

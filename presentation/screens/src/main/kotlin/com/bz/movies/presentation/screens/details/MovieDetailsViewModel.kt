@@ -1,6 +1,7 @@
 package com.bz.movies.presentation.screens.details
 
 import android.annotation.SuppressLint
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
@@ -13,10 +14,8 @@ import com.bz.network.repository.HttpException
 import com.bz.network.repository.MovieRepository
 import com.bz.network.repository.NoInternetException
 import dagger.Lazy
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.hours
 import kotlinx.coroutines.Dispatchers
@@ -32,16 +31,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 @SuppressLint("MainScopeUsage")
-@HiltViewModel(assistedFactory = MovieDetailsViewModel.Factory::class)
-internal class MovieDetailsViewModel @AssistedInject constructor(
-    @Assisted private val movieId: Int,
+@HiltViewModel
+internal class MovieDetailsViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
     private val movieRepository: Lazy<MovieRepository>
 ) : ViewModel() {
-
-    @AssistedFactory
-    interface Factory {
-        fun create(movieId: Int): MovieDetailsViewModel
-    }
+    private val movieId: Int = checkNotNull(savedStateHandle.get<Int>(MOVIE_ID_ARG))
 
     private val _state = MutableStateFlow(MovieDetailState())
     val state: StateFlow<MovieDetailState> = _state.asStateFlow()
@@ -88,5 +83,9 @@ internal class MovieDetailsViewModel @AssistedInject constructor(
             Logger.e("Loading error", it)
             _state.update { MovieDetailState(isLoading = false) }
         }
+    }
+
+    companion object {
+        const val MOVIE_ID_ARG = "movieId"
     }
 }

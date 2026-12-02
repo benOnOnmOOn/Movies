@@ -1,5 +1,6 @@
 package com.bz.movies.presentation.screens.details
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.bz.dto.MoveDetailDto
 import com.bz.movies.presentation.screens.common.MovieDetailState
@@ -29,6 +30,9 @@ class MovieDetailsViewModelTest {
 
     private val movieRepository: MovieRepository = mockk()
 
+    private val savedStateHandle =
+        SavedStateHandle(mapOf(MovieDetailsViewModel.MOVIE_ID_ARG to MOVIE_ID))
+
     @Test
     fun `when viewmodel is init it should fetch details for the route movie id`() = runTest {
         coEvery { movieRepository.getMovieDetail(any()) } returns Result.success(
@@ -37,7 +41,7 @@ class MovieDetailsViewModelTest {
         mockkObject(Random)
         every { Random.nextInt(any(), any()) } returns 69
 
-        val viewModel = MovieDetailsViewModel(MOVIE_ID) { movieRepository }
+        val viewModel = MovieDetailsViewModel(savedStateHandle) { movieRepository }
 
         viewModel.effect.test {
             expectNoEvents()
@@ -57,7 +61,7 @@ class MovieDetailsViewModelTest {
                 )
             } returns Result.failure(HttpException(""))
 
-            val viewModel = MovieDetailsViewModel(MOVIE_ID) { movieRepository }
+            val viewModel = MovieDetailsViewModel(savedStateHandle) { movieRepository }
             viewModel.effect.test {
                 assertEquals(MovieEffect.NetworkConnectionError, awaitItem())
                 expectNoEvents()
@@ -72,7 +76,7 @@ class MovieDetailsViewModelTest {
             movieRepository.getMovieDetail(any())
         } returns Result.failure(IllegalStateException())
 
-        val viewModel = MovieDetailsViewModel(MOVIE_ID) { movieRepository }
+        val viewModel = MovieDetailsViewModel(savedStateHandle) { movieRepository }
         viewModel.effect.test {
             assertEquals(MovieEffect.UnknownError, awaitItem())
             expectNoEvents()

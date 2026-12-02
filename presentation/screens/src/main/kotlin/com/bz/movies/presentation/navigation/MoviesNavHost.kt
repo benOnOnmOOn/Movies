@@ -2,6 +2,7 @@ package com.bz.movies.presentation.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.core.os.bundleOf
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
@@ -35,10 +36,9 @@ internal fun MoviesNavHost(navigationState: MoviesNavigationState, modifier: Mod
             }
             entry<MovieDetailsRoute> { route ->
                 MovieDetailsScreen(
-                    movieDetailsViewModel =
-                        hiltViewModel<MovieDetailsViewModel, MovieDetailsViewModel.Factory>(
-                            creationCallback = { factory -> factory.create(route.id) }
-                        )
+                    movieDetailsViewModel = hiltViewModelWithArgs(
+                        bundleOf(MovieDetailsViewModel.MOVIE_ID_ARG to route.id)
+                    )
                 )
             }
             entry<FavoriteRoute> {
