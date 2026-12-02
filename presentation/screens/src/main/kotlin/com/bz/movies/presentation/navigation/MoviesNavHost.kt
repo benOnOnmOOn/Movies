@@ -8,8 +8,8 @@ import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDe
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.bz.movies.presentation.screens.details.MOVIE_ID_ARG
 import com.bz.movies.presentation.screens.details.MovieDetailsScreen
-import com.bz.movies.presentation.screens.details.MovieDetailsViewModel
 import com.bz.movies.presentation.screens.favorite.FavoriteScreen
 import com.bz.movies.presentation.screens.more.MoreScreen
 import com.bz.movies.presentation.screens.playingNow.PlayingNowScreen
@@ -38,7 +38,7 @@ internal fun MoviesNavHost(navigationState: MoviesNavigationState, modifier: Mod
             entry<MovieDetailsRoute>(
                 metadata = { route ->
                     navArguments(
-                        Bundle().apply { putInt(MovieDetailsViewModel.MOVIE_ID_ARG, route.id) }
+                        Bundle().apply { putInt(MOVIE_ID_ARG, route.id) }
                     )
                 }
             ) {

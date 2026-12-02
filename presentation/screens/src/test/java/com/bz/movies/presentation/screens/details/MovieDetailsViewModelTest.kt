@@ -31,7 +31,7 @@ class MovieDetailsViewModelTest {
     private val movieRepository: MovieRepository = mockk()
 
     private val savedStateHandle =
-        SavedStateHandle(mapOf(MovieDetailsViewModel.MOVIE_ID_ARG to MOVIE_ID))
+        SavedStateHandle(mapOf(MOVIE_ID_ARG to MOVIE_ID))
 
     @Test
     fun `when viewmodel is init it should fetch details for the route movie id`() = runTest {

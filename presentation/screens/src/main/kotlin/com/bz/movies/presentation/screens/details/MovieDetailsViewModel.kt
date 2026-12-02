@@ -30,6 +30,8 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+internal const val MOVIE_ID_ARG = "movieId"
+
 @SuppressLint("MainScopeUsage")
 @HiltViewModel
 internal class MovieDetailsViewModel @Inject constructor(
@@ -85,9 +87,5 @@ internal class MovieDetailsViewModel @Inject constructor(
             Logger.e("Loading error", it)
             _state.update { MovieDetailState(isLoading = false) }
         }
-    }
-
-    companion object {
-        const val MOVIE_ID_ARG = "movieId"
     }
 }
