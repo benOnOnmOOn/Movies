@@ -42,8 +42,7 @@ private fun KoverProjectExtension.configure() {
         filters {
             excludes {
                 classes(
-                    // moshi json adapter
-                    "com.bz.network.api.model.*JsonAdapter",
+                    "com.bz.network.api.model.*\$\$serializer",
                     "*ComposableSingletons*",
                     "*_Factor*y",
                     "*_HiltModules*",

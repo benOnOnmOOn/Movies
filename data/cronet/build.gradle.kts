@@ -11,8 +11,6 @@ dependencies {
 
     lintChecks(libs.lint.slack.checks)
 
-    ksp(libs.moshi.kotlin.codegen)
-
     //region HILT
     ksp(libs.hilt.android.compiler)
     ksp(libs.dagger.compiler)

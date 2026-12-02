@@ -1,22 +1,22 @@
 package com.bz.network.api.model
 
-import com.squareup.moshi.Json
-import com.squareup.moshi.JsonClass
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
-@JsonClass(generateAdapter = true)
+@Serializable
 internal data class MovieApiResponse(
     val adult: Boolean?,
-    @param:Json(name = "backdrop_path") val backdropPath: String?,
-    @param:Json(name = "genre_ids") val genreIds: List<Int>?,
+    @SerialName("backdrop_path") val backdropPath: String?,
+    @SerialName("genre_ids") val genreIds: List<Int>?,
     val id: Int,
-    @param:Json(name = "original_language") val originalLanguage: String?,
-    @param:Json(name = "original_title") val originalTitle: String?,
+    @SerialName("original_language") val originalLanguage: String?,
+    @SerialName("original_title") val originalTitle: String?,
     val overview: String?,
     val popularity: Double?,
-    @param:Json(name = "poster_path") val posterPath: String?,
-    @param:Json(name = "release_date") val releaseDate: String?,
+    @SerialName("poster_path") val posterPath: String?,
+    @SerialName("release_date") val releaseDate: String?,
     val title: String?,
     val video: Boolean?,
-    @param:Json(name = "vote_average") val voteAverage: Double?,
-    @param:Json(name = "vote_count") val voteCount: Int?
+    @SerialName("vote_average") val voteAverage: Double?,
+    @SerialName("vote_count") val voteCount: Int?
 )

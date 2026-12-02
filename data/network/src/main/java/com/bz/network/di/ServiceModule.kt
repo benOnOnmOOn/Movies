@@ -1,5 +1,6 @@
 package com.bz.network.di
 
+import com.bz.network.api.jsonConverterFactory
 import com.bz.network.api.service.CurrencyService
 import com.bz.network.api.service.MovieService
 import com.bz.tools.throwOnMainThread
@@ -11,7 +12,6 @@ import javax.inject.Qualifier
 import javax.inject.Singleton
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
-import retrofit2.converter.moshi.MoshiConverterFactory
 import retrofit2.create
 
 private const val MOVIES_BASE_URL = "https://api.themoviedb.org/3/"
@@ -50,7 +50,7 @@ internal object ServiceModule {
         throwOnMainThread()
         return Retrofit.Builder()
             .client(okHttpClient)
-            .addConverterFactory(MoshiConverterFactory.create())
+            .addConverterFactory(jsonConverterFactory())
             .baseUrl(MOVIES_BASE_URL)
             .build()
     }
@@ -62,7 +62,7 @@ internal object ServiceModule {
         throwOnMainThread()
         return Retrofit.Builder()
             .client(okHttpClient)
-            .addConverterFactory(MoshiConverterFactory.create())
+            .addConverterFactory(jsonConverterFactory())
             .baseUrl(CURRENCY_BASE_URL)
             .build()
     }

@@ -1,18 +1,18 @@
 package com.bz.network.api.model
 
-import com.squareup.moshi.Json
-import com.squareup.moshi.JsonClass
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
-@JsonClass(generateAdapter = true)
+@Serializable
 internal data class ExchangeRateResponseModel(
     val meta: ExchangeMetaData,
     val data: Map<String, ExchangeRate>
 )
 
-@JsonClass(generateAdapter = true)
+@Serializable
 internal data class ExchangeMetaData(
-    @param:Json(name = "last_updated_at") val lastUpdatedAt: String
+    @SerialName("last_updated_at") val lastUpdatedAt: String
 )
 
-@JsonClass(generateAdapter = true)
+@Serializable
 internal data class ExchangeRate(val code: String, val value: Float)

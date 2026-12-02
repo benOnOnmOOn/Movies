@@ -28,7 +28,6 @@ private fun Lint.configure(project: Project) {
     baseline = project.file("lint-baseline.xml")
     disable += listOf(
         "RawDispatchersUse",
-        "MoshiUsageRedundantSiteTarget",
         "GradleDependency",
         "NewerVersionAvailable",
         "AndroidGradlePluginVersion"
