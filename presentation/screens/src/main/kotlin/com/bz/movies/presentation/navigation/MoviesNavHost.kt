@@ -1,12 +1,14 @@
 package com.bz.movies.presentation.navigation
 
+import android.os.Bundle
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.navigation.NavHostController
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.navigation
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import com.bz.movies.presentation.screens.details.MOVIE_ID_ARG
 import com.bz.movies.presentation.screens.details.MovieDetailsScreen
 import com.bz.movies.presentation.screens.favorite.FavoriteScreen
 import com.bz.movies.presentation.screens.more.MoreScreen
@@ -14,30 +16,40 @@ import com.bz.movies.presentation.screens.playingNow.PlayingNowScreen
 import com.bz.movies.presentation.screens.popular.PopularMoviesScreen
 
 @Composable
-internal fun MoviesNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
-    NavHost(
+internal fun MoviesNavHost(navigationState: MoviesNavigationState, modifier: Modifier = Modifier) {
+    NavDisplay(
         modifier = modifier,
-        navController = navController,
-        startDestination = PlayingNowRoute
-    ) {
-        composable<PlayingNowRoute> {
-            PlayingNowScreen()
-        }
-        navigation<PopularGraph>(startDestination = PopularRoute) {
-            composable<PopularRoute> {
+        backStack = navigationState.entries,
+        onBack = navigationState::goBack,
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator(),
+            rememberNavArgumentsNavEntryDecorator()
+        ),
+        entryProvider = entryProvider {
+            entry<PlayingNowRoute> {
+                PlayingNowScreen()
+            }
+            entry<PopularRoute> {
                 PopularMoviesScreen(
-                    onMovieClick = { id -> navController.navigate(MovieDetailsRoute(id)) }
+                    onMovieClick = { id -> navigationState.navigate(MovieDetailsRoute(id)) }
                 )
             }
-            composable<MovieDetailsRoute> {
+            entry<MovieDetailsRoute>(
+                metadata = { route ->
+                    navArguments(
+                        Bundle().apply { putInt(MOVIE_ID_ARG, route.id) }
+                    )
+                }
+            ) {
                 MovieDetailsScreen(movieDetailsViewModel = hiltViewModel())
             }
+            entry<FavoriteRoute> {
+                FavoriteScreen()
+            }
+            entry<MoreRoute> {
+                MoreScreen(hiltViewModel())
+            }
         }
-        composable<FavoriteRoute> {
-            FavoriteScreen()
-        }
-        composable<MoreRoute> {
-            MoreScreen(hiltViewModel())
-        }
-    }
+    )
 }

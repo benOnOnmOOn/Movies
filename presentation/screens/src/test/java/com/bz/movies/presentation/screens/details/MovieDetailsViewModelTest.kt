@@ -1,10 +1,8 @@
 package com.bz.movies.presentation.screens.details
 
 import androidx.lifecycle.SavedStateHandle
-import androidx.navigation.toRoute
 import app.cash.turbine.test
 import com.bz.dto.MoveDetailDto
-import com.bz.movies.presentation.navigation.MovieDetailsRoute
 import com.bz.movies.presentation.screens.common.MovieDetailState
 import com.bz.movies.presentation.screens.common.MovieEffect
 import com.bz.movies.presentation.screens.common.MovieItem
@@ -15,9 +13,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
-import io.mockk.mockkStatic
 import io.mockk.unmockkObject
-import io.mockk.unmockkStatic
 import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -34,7 +30,8 @@ class MovieDetailsViewModelTest {
 
     private val movieRepository: MovieRepository = mockk()
 
-    private val savedStateHandle = SavedStateHandle()
+    private val savedStateHandle =
+        SavedStateHandle(mapOf(MOVIE_ID_ARG to MOVIE_ID))
 
     @Test
     fun `when viewmodel is init it should fetch details for the route movie id`() = runTest {
@@ -91,21 +88,15 @@ class MovieDetailsViewModelTest {
     @BeforeEach
     fun setUp() {
         Dispatchers.setMain(StandardTestDispatcher())
-        mockkStatic(SAVED_STATE_HANDLE_KT)
-        every {
-            savedStateHandle.toRoute(MovieDetailsRoute::class, any())
-        } returns MovieDetailsRoute(MOVIE_ID)
     }
 
     @AfterEach
     fun tearDown() {
         Dispatchers.resetMain()
-        unmockkStatic(SAVED_STATE_HANDLE_KT)
     }
 
     companion object {
         private const val MOVIE_ID = 1234
-        private const val SAVED_STATE_HANDLE_KT = "androidx.navigation.SavedStateHandleKt"
 
         internal val EXPECTED_DETAILS_STATE = MovieDetailState(
             isLoading = false,

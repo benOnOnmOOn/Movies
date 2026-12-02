@@ -4,9 +4,7 @@ import android.annotation.SuppressLint
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.toRoute
 import co.touchlab.kermit.Logger
-import com.bz.movies.presentation.navigation.MovieDetailsRoute
 import com.bz.movies.presentation.screens.common.MovieDetailState
 import com.bz.movies.presentation.screens.common.MovieEffect
 import com.bz.movies.presentation.screens.common.MovieItem
@@ -32,13 +30,17 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+internal const val MOVIE_ID_ARG = "movieId"
+
 @SuppressLint("MainScopeUsage")
 @HiltViewModel
 internal class MovieDetailsViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val movieRepository: Lazy<MovieRepository>
 ) : ViewModel() {
-    private val movieId: Int = savedStateHandle.toRoute<MovieDetailsRoute>().id
+    private val movieId: Int = checkNotNull(savedStateHandle.get<Int>(MOVIE_ID_ARG)) {
+        "Missing $MOVIE_ID_ARG argument"
+    }
 
     private val _state = MutableStateFlow(MovieDetailState())
     val state: StateFlow<MovieDetailState> = _state.asStateFlow()

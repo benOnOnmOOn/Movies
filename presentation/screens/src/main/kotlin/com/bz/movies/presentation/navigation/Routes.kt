@@ -1,17 +1,12 @@
 package com.bz.movies.presentation.navigation
 
-import androidx.navigation.NavController
-import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 
-internal sealed interface TopLevelRoute
+internal sealed interface TopLevelRoute : NavKey
 
 @Serializable
 internal data object PlayingNowRoute : TopLevelRoute
-
-/** Nested graph holding the Popular tab and its details screen, so the tab keeps its own stack. */
-@Serializable
-internal data object PopularGraph : TopLevelRoute
 
 @Serializable
 internal data object PopularRoute : TopLevelRoute
@@ -23,14 +18,4 @@ internal data object FavoriteRoute : TopLevelRoute
 internal data object MoreRoute : TopLevelRoute
 
 @Serializable
-internal data class MovieDetailsRoute(val id: Int) : TopLevelRoute
-
-internal fun NavController.navigateToTopLevel(route: TopLevelRoute) {
-    navigate(route) {
-        popUpTo(graph.findStartDestination().id) {
-            saveState = true
-        }
-        launchSingleTop = true
-        restoreState = true
-    }
-}
+internal data class MovieDetailsRoute(val id: Int) : NavKey
