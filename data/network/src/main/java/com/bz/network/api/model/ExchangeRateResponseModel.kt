@@ -10,9 +10,7 @@ internal data class ExchangeRateResponseModel(
 )
 
 @Serializable
-internal data class ExchangeMetaData(
-    @SerialName("last_updated_at") val lastUpdatedAt: String
-)
+internal data class ExchangeMetaData(@SerialName("last_updated_at") val lastUpdatedAt: String)
 
 @Serializable
 internal data class ExchangeRate(val code: String, val value: Float)

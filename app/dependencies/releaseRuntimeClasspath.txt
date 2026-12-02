@@ -174,12 +174,11 @@ com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava
 com.google.j2objc:j2objc-annotations:3.1
 com.google.net.cronet:cronet-okhttp:0.1.1
 com.google.protobuf:protobuf-javalite:3.25.5
-com.squareup.moshi:moshi:1.15.2
 com.squareup.okhttp3:okhttp-android:5.5.0
 com.squareup.okhttp3:okhttp:5.5.0
 com.squareup.okio:okio-jvm:3.18.1
 com.squareup.okio:okio:3.18.1
-com.squareup.retrofit2:converter-moshi:3.0.0
+com.squareup.retrofit2:converter-kotlinx-serialization:3.0.0
 com.squareup.retrofit2:retrofit:3.0.0
 io.coil-kt.coil3:coil-android:3.6.2
 io.coil-kt.coil3:coil-compose-android:3.6.2
