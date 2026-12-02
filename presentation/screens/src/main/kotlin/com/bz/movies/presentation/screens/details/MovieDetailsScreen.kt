@@ -8,13 +8,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bz.movies.presentation.screens.R
 import com.bz.movies.presentation.screens.common.MovieDetailState
 import com.bz.movies.presentation.utils.collectInLaunchedEffectWithLifecycle
 
 @Composable
-internal fun MovieDetailsScreen(movieDetailsViewModel: MovieDetailsViewModel) {
+internal fun MovieDetailsScreen(movieDetailsViewModel: MovieDetailsViewModel = hiltViewModel()) {
     val movieDetails by movieDetailsViewModel.state.collectAsStateWithLifecycle()
 
     movieDetailsViewModel.effect.collectInLaunchedEffectWithLifecycle {

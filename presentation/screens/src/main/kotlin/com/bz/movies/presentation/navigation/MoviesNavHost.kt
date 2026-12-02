@@ -23,7 +23,8 @@ internal fun MoviesNavHost(navigationState: MoviesNavigationState, modifier: Mod
         onBack = navigationState::goBack,
         entryDecorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
-            rememberViewModelStoreNavEntryDecorator()
+            rememberViewModelStoreNavEntryDecorator(),
+            rememberNavArgumentsNavEntryDecorator()
         ),
         entryProvider = entryProvider {
             entry<PlayingNowRoute> {
@@ -34,12 +35,14 @@ internal fun MoviesNavHost(navigationState: MoviesNavigationState, modifier: Mod
                     onMovieClick = { id -> navigationState.navigate(MovieDetailsRoute(id)) }
                 )
             }
-            entry<MovieDetailsRoute> { route ->
-                MovieDetailsScreen(
-                    movieDetailsViewModel = hiltViewModelWithArgs(
+            entry<MovieDetailsRoute>(
+                metadata = { route ->
+                    navArguments(
                         Bundle().apply { putInt(MovieDetailsViewModel.MOVIE_ID_ARG, route.id) }
                     )
-                )
+                }
+            ) {
+                MovieDetailsScreen(movieDetailsViewModel = hiltViewModel())
             }
             entry<FavoriteRoute> {
                 FavoriteScreen()
