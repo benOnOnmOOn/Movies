@@ -42,11 +42,15 @@ fun Project.suppressUnusedDependencies(vararg dependencies: Any) {
 
 private fun dependencyIdentifier(dependency: Any): String = when (dependency) {
     is String -> dependency
+
     is ProjectDependency -> dependency.path
+
     is ProviderConvertible<*> -> dependencyIdentifier(dependency.asProvider())
+
     is Provider<*> -> when (val value = dependency.get()) {
         is MinimalExternalModuleDependency -> value.module.toString()
         else -> error("Unsupported dependency provider value: $value")
     }
+
     else -> error("Unsupported dependency notation: $dependency")
 }
