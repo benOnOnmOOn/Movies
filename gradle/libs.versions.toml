@@ -206,6 +206,7 @@ movies-jvm-library = { id = "movies.jvm.library" }
 movies-kover = { id = "movies.kover" }
 movies-strict-dependencies = { id = "movies.strict.dependencies" }
 movies-dependency-analysis = { id = "movies.dependency.analysis" }
+movies-apk-size = { id = "movies.apk.size" }
 movies-ktlint = { id = "movies.ktlint" }
 
 [bundles]
