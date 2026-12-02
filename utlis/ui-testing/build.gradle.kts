@@ -1,5 +1,3 @@
-import com.autonomousapps.DependencyAnalysisSubExtension
-
 plugins {
     alias(libs.plugins.movies.dependency.analysis)
     alias(libs.plugins.movies.android.library)
@@ -8,12 +6,10 @@ plugins {
     alias(libs.plugins.movies.ktlint)
 }
 
-extensions.findByType<DependencyAnalysisSubExtension>()?.apply {
-    issues {
-        onUnusedDependencies { exclude(projects.data.network) }
-        onUnusedDependencies { exclude("com.google.dagger:hilt-android") }
-    }
-}
+suppressUnusedDependencies(
+    projects.data.network,
+    libs.hilt.android
+)
 
 dependencies {
     api(libs.androidx.compose.ui.test)
