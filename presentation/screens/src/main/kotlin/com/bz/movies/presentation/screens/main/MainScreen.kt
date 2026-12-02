@@ -7,19 +7,19 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.navigation.compose.rememberNavController
 import com.bz.movies.presentation.navigation.BottomNavigationBar
 import com.bz.movies.presentation.navigation.MoviesNavHost
+import com.bz.movies.presentation.navigation.rememberMoviesNavigationState
 import com.bz.movies.presentation.theme.MoviesTheme
 
 @Composable
 public fun MainMoviesScreen(modifier: Modifier = Modifier) {
-    val navController = rememberNavController()
+    val navigationState = rememberMoviesNavigationState()
 
     MoviesTheme {
         Scaffold(
             bottomBar = {
-                BottomNavigationBar(navController = navController)
+                BottomNavigationBar(navigationState = navigationState)
             }
         ) {
             Surface(
@@ -27,7 +27,7 @@ public fun MainMoviesScreen(modifier: Modifier = Modifier) {
                 color = MaterialTheme.colorScheme.background
             ) {
                 MoviesNavHost(
-                    navController = navController,
+                    navigationState = navigationState,
                     modifier = Modifier.fillMaxSize()
                 )
             }

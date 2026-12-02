@@ -1,12 +1,9 @@
 package com.bz.movies.presentation.screens.details
 
 import android.annotation.SuppressLint
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.toRoute
 import co.touchlab.kermit.Logger
-import com.bz.movies.presentation.navigation.MovieDetailsRoute
 import com.bz.movies.presentation.screens.common.MovieDetailState
 import com.bz.movies.presentation.screens.common.MovieEffect
 import com.bz.movies.presentation.screens.common.MovieItem
@@ -16,8 +13,10 @@ import com.bz.network.repository.HttpException
 import com.bz.network.repository.MovieRepository
 import com.bz.network.repository.NoInternetException
 import dagger.Lazy
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.hours
 import kotlinx.coroutines.Dispatchers
@@ -33,12 +32,16 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 @SuppressLint("MainScopeUsage")
-@HiltViewModel
-internal class MovieDetailsViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
+@HiltViewModel(assistedFactory = MovieDetailsViewModel.Factory::class)
+internal class MovieDetailsViewModel @AssistedInject constructor(
+    @Assisted private val movieId: Int,
     private val movieRepository: Lazy<MovieRepository>
 ) : ViewModel() {
-    private val movieId: Int = savedStateHandle.toRoute<MovieDetailsRoute>().id
+
+    @AssistedFactory
+    interface Factory {
+        fun create(movieId: Int): MovieDetailsViewModel
+    }
 
     private val _state = MutableStateFlow(MovieDetailState())
     val state: StateFlow<MovieDetailState> = _state.asStateFlow()

@@ -9,32 +9,26 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.navigation.NavController
-import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavDestination.Companion.hierarchy
-import androidx.navigation.compose.currentBackStackEntryAsState
 
 @Composable
-internal fun BottomNavigationBar(navController: NavController, modifier: Modifier = Modifier) {
-    val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentDestination = backStackEntry?.destination
-
+internal fun BottomNavigationBar(
+    navigationState: MoviesNavigationState,
+    modifier: Modifier = Modifier
+) {
     NavigationBar(
         modifier = Modifier.fillMaxWidth(),
         containerColor = MaterialTheme.colorScheme.surface,
         contentColor = MaterialTheme.colorScheme.surface
     ) {
         TOP_LEVEL_DESTINATIONS.forEach { destination ->
-            val isItemSelected =
-                currentDestination?.hierarchy?.any { it.hasRoute(destination.route::class) } == true
+            val isItemSelected = navigationState.currentTab == destination.route
             NavigationBarItem(
                 selected = isItemSelected,
-                onClick = { navController.navigateToTopLevel(destination.route) },
+                onClick = { navigationState.selectTab(destination.route) },
                 icon = { NavIcon(destination, isItemSelected) },
                 alwaysShowLabel = true,
                 label = {

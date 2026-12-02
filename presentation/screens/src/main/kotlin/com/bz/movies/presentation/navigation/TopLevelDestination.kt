@@ -18,7 +18,7 @@ internal val TOP_LEVEL_DESTINATIONS =
             iconTextId = R.string.playing_now
         ),
         TopLevelDestination(
-            route = PopularGraph,
+            route = PopularRoute,
             unselectedIcon = R.drawable.ic_popular,
             selectedIcon = R.drawable.ic_popular,
             iconTextId = R.string.popular
