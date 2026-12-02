@@ -36,9 +36,9 @@ internal fun MoviesNavHost(navigationState: MoviesNavigationState, modifier: Mod
             entry<MovieDetailsRoute> { route ->
                 MovieDetailsScreen(
                     movieDetailsViewModel =
-                    hiltViewModel<MovieDetailsViewModel, MovieDetailsViewModel.Factory>(
-                        creationCallback = { factory -> factory.create(route.id) }
-                    )
+                        hiltViewModel<MovieDetailsViewModel, MovieDetailsViewModel.Factory>(
+                            creationCallback = { factory -> factory.create(route.id) }
+                        )
                 )
             }
             entry<FavoriteRoute> {

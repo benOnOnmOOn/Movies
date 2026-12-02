@@ -36,7 +36,8 @@ android {
                         )
                     )
                 )
-            }
+              implementation("androidx.compose.runtime:runtime-saveable:1.12.0")
+}
         }
     }
 }
@@ -61,7 +62,7 @@ dependencies {
     ksp(libs.hilt.android.compiler)
     //
 
-    api(libs.androidx.compose.animation.android)
+    implementation(libs.androidx.compose.animation.android)
     api(libs.androidx.compose.foundation.layout.android)
     api(libs.androidx.compose.runtime.android)
     api(libs.androidx.compose.ui.android)
@@ -82,7 +83,6 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
-    api(libs.androidx.lifecycle.viewmodel.savedstate)
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.coil.compose)
