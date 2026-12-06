@@ -1,5 +1,3 @@
-import com.autonomousapps.DependencyAnalysisSubExtension
-
 plugins {
     alias(libs.plugins.movies.dependency.analysis)
     alias(libs.plugins.movies.android.library)
@@ -9,11 +7,7 @@ plugins {
     alias(libs.plugins.movies.strict.dependencies)
 }
 
-extensions.findByType<DependencyAnalysisSubExtension>()?.apply {
-    issues {
-        onUnusedDependencies { exclude("com.google.dagger:hilt-android") }
-    }
-}
+suppressUnusedDependencies(libs.hilt.android)
 
 dependencies {
     implementation(projects.utlis.android)
@@ -38,6 +32,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
 
     releaseImplementation(libs.kermit.core)
+
+    runtimeOnly(libs.kotlinx.coroutines.android)
 
     testImplementation(libs.junit.api)
     testImplementation(libs.kotlinx.coroutines.test)
