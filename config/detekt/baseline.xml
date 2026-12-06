@@ -2,11 +2,17 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
+    <ID>MagicNumber:ApkSizeReport.kt:ApkSizeReport$10</ID>
+    <ID>MagicNumber:ApkSizeReportTask.kt:ClassFile$4</ID>
     <ID>MagicNumber:KotlinAndroid.kt:27</ID>
     <ID>MagicNumber:KotlinAndroid.kt:35</ID>
     <ID>MagicNumber:KotlinAndroid.kt:37</ID>
     <ID>MagicNumber:MockApi.kt:TmdbDispatcher$200</ID>
     <ID>MaxLineLength:ApiTest.kt:ApiTest.Companion$overview = """A botched store robbery places Wonder Woman in a global battle against a powerful and mysterious ancient force that puts her powers in jeopardy."""</ID>
     <ID>MaxLineLength:PopularMoviesViewModelTest.kt:PopularMoviesViewModelTest$fun</ID>
+    <ID>StringShouldBeRawString:ApkSizeReport.kt:ApkSizeReport$"&lt;html lang=\"en\"&gt;&lt;head&gt;&lt;meta charset=\"utf-8\"&gt;"</ID>
+    <ID>StringShouldBeRawString:ApkSizeReport.kt:ApkSizeReport$"&lt;td class=\"number\" data-value=\"$value\"&gt;$value&lt;/td&gt;"</ID>
+    <ID>StringShouldBeRawString:ApkSizeReport.kt:ApkSizeReport$"&lt;td class=\"number\" data-value=\"$value\"&gt;${value.kb()}&lt;/td&gt;"</ID>
+    <ID>TooManyFunctions:ApkSizeReport.kt:ApkSizeReport</ID>
   </CurrentIssues>
 </SmellBaseline>

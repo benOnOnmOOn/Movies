@@ -199,19 +199,18 @@ private val DEX_ENTRY = Regex("""classes\d*\.dex""")
 private fun dexMethodCounts(
     apkDirectory: File,
     obfuscatedToOriginal: Map<String, String>
-): Map<String, Int> =
-    buildMap {
-        apkDirectory.walkTopDown().filter { it.isFile && it.extension == "apk" }.forEach { apk ->
-            ZipFile(apk).use { zip ->
-                zip.entries().asSequence().filter { DEX_ENTRY.matches(it.name) }.forEach { entry ->
-                    val bytes = zip.getInputStream(entry).use { it.readBytes() }
-                    DexFile(bytes).classMethodCounts().forEach { (name, methods) ->
-                        put(obfuscatedToOriginal[name] ?: name, methods)
-                    }
+): Map<String, Int> = buildMap {
+    apkDirectory.walkTopDown().filter { it.isFile && it.extension == "apk" }.forEach { apk ->
+        ZipFile(apk).use { zip ->
+            zip.entries().asSequence().filter { DEX_ENTRY.matches(it.name) }.forEach { entry ->
+                val bytes = zip.getInputStream(entry).use { it.readBytes() }
+                DexFile(bytes).classMethodCounts().forEach { (name, methods) ->
+                    put(obfuscatedToOriginal[name] ?: name, methods)
                 }
             }
         }
     }
+}
 
 private class DexFile(private val bytes: ByteArray) {
     private val buffer = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
@@ -289,6 +288,7 @@ private fun classEntries(file: File): List<ClassEntry> = when {
             ClassEntry(name, it.length(), isAnnotationClass(it.readBytes()))
         }
         .toList()
+
     file.isFile && file.extension == "jar" -> ZipFile(file).use { zip ->
         zip.entries().asSequence()
             .filter { !it.isDirectory && it.name.endsWith(".class") }
@@ -303,6 +303,7 @@ private fun classEntries(file: File): List<ClassEntry> = when {
             }
             .toList()
     }
+
     else -> emptyList()
 }
 
@@ -347,7 +348,9 @@ private fun relativePaths(file: File): Sequence<String> = when {
     file.isDirectory -> file.walkTopDown()
         .filter { it.isFile }
         .map { it.relativeTo(file).invariantSeparatorsPath }
+
     file.isFile && file.extension == "jar" -> zipEntries(file).map { (name, _) -> name }
+
     else -> emptySequence()
 }
 
