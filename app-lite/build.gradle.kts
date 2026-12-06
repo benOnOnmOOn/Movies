@@ -72,7 +72,7 @@ dependencies {
     implementation(projects.presentation.screens)
     implementation(projects.utlis.android)
 
-    runtimeOnly(projects.utlis.leakstub)
+    compileOnly(projects.utlis.leakstub)
 
     val enableKover =
         providers.gradleProperty("movies.enableKover").getOrElse("true").toBoolean()
@@ -83,6 +83,12 @@ dependencies {
         add("kover", projects.data.network)
         add("kover", projects.data.datastore)
     }
+
+    compileOnly(libs.ui.util.android)
+    compileOnly(libs.androidx.compose.runtime.annotation.android)
+    compileOnly(libs.androidx.room3.common.jvm)
+    compileOnly(libs.jakarta.inject.api)
+    compileOnly(libs.annotations)
 
     lintChecks(libs.lint.slack.checks)
 
@@ -138,10 +144,20 @@ dependencyGuard {
 }
 
 configurations.configureEach {
+    exclude("androidx.annotation", "annotation-experimental")
+    exclude("androidx.arch.core", "core-common")
+    exclude("androidx.autofill", "autofill")
+    exclude("androidx.datastore", "datastore-core-okio-jvm")
+    exclude("androidx.graphics", "graphics-shapes-android")
+    exclude("androidx.lifecycle", "lifecycle-livedata-core")
     exclude("androidx.vectordrawable", "vectordrawable")
     exclude("androidx.vectordrawable", "vectordrawable-animated")
     exclude("androidx.versionedparcelable", "versionedparcelable")
+    exclude("androidx.window", "window-core-android")
+    exclude("com.google.guava", "listenablefutur")
+    exclude("org.jetbrains.kotlinx", "atomicfu-jvm")
     exclude("org.jetbrains.kotlinx", "kotlinx-serialization-bom")
+    exclude("org.jspecify", "jspecify")
 }
 
 configurations.runtimeOnly {
