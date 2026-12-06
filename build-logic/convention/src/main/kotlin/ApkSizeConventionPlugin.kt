@@ -45,6 +45,9 @@ class ApkSizeConventionPlugin : Plugin<Project> {
                             reportFile.set(
                                 layout.buildDirectory.file("reports/apk-size/${variant.name}.md")
                             )
+                            htmlReportFile.set(
+                                layout.buildDirectory.file("reports/apk-size/${variant.name}.html")
+                            )
                         }
                     }
                 }

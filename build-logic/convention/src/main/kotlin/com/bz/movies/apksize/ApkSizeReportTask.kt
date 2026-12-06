@@ -58,6 +58,9 @@ abstract class ApkSizeReportTask : DefaultTask() {
     @get:OutputFile
     abstract val reportFile: RegularFileProperty
 
+    @get:OutputFile
+    abstract val htmlReportFile: RegularFileProperty
+
     @TaskAction
     fun report() {
         val obfuscatedToOriginal = readMapping(mappingFile.get().asFile)
@@ -70,13 +73,14 @@ abstract class ApkSizeReportTask : DefaultTask() {
         fun statsFor(key: String) = stats.getOrPut(key) { DependencyStats(key) }
 
         artifacts(classesArtifacts).forEach { (key, file) ->
-            classEntries(file).forEach { (className, size) ->
+            classEntries(file).forEach { entry ->
                 val dependency = statsFor(key)
                 dependency.totalClasses++
-                if (className in keptClasses) {
+                if (entry.isAnnotation) dependency.annotationClasses++
+                if (entry.name in keptClasses) {
                     dependency.keptClasses++
-                    dependency.keptClassBytes += size
-                    dependency.keptMethods += keptMethods[className] ?: 0
+                    dependency.keptClassBytes += entry.size
+                    dependency.keptMethods += keptMethods[entry.name] ?: 0
                 }
             }
         }
@@ -102,12 +106,14 @@ abstract class ApkSizeReportTask : DefaultTask() {
         val rows = stats.values
             .filter { it.key != graph.root }
             .sortedByDescending { it.apkBytes }
-        val report = ApkSizeReport(rows, graph).render()
-        reportFile.get().asFile.apply {
-            parentFile.mkdirs()
-            writeText(report)
-        }
-        logger.lifecycle(ApkSizeReport(rows, graph).summary(reportFile.get().asFile))
+        val report = ApkSizeReport(rows, graph)
+        val markdown = reportFile.get().asFile
+        val html = htmlReportFile.get().asFile
+        markdown.parentFile.mkdirs()
+        markdown.writeText(report.render())
+        html.parentFile.mkdirs()
+        html.writeText(report.renderHtml())
+        logger.lifecycle(report.summary(markdown, html))
     }
 
     private fun artifacts(entries: ListProperty<String>): List<Pair<String, File>> =
@@ -125,6 +131,7 @@ internal const val ARTIFACT_SEPARATOR = "\t"
 
 internal class DependencyStats(val key: String) {
     var totalClasses = 0
+    var annotationClasses = 0
     var keptClasses = 0
     var keptMethods = 0
     var keptClassBytes = 0L
@@ -272,14 +279,68 @@ private class DexFile(private val bytes: ByteArray) {
     }
 }
 
-private fun classEntries(file: File): Sequence<Pair<String, Long>> = when {
+internal class ClassEntry(val name: String, val size: Long, val isAnnotation: Boolean)
+
+private fun classEntries(file: File): List<ClassEntry> = when {
     file.isDirectory -> file.walkTopDown()
         .filter { it.isFile && it.extension == "class" }
-        .map { it.relativeTo(file).invariantSeparatorsPath.toClassName() to it.length() }
-    file.isFile && file.extension == "jar" -> zipEntries(file)
-        .filter { (name, _) -> name.endsWith(".class") && !name.startsWith("META-INF/") }
-        .map { (name, size) -> name.toClassName() to size }
-    else -> emptySequence()
+        .map {
+            val name = it.relativeTo(file).invariantSeparatorsPath.toClassName()
+            ClassEntry(name, it.length(), isAnnotationClass(it.readBytes()))
+        }
+        .toList()
+    file.isFile && file.extension == "jar" -> ZipFile(file).use { zip ->
+        zip.entries().asSequence()
+            .filter { !it.isDirectory && it.name.endsWith(".class") }
+            .filter { !it.name.startsWith("META-INF/") }
+            .map { entry ->
+                val bytes = zip.getInputStream(entry).use { it.readBytes() }
+                ClassEntry(
+                    entry.name.toClassName(),
+                    entry.size.coerceAtLeast(0L),
+                    isAnnotationClass(bytes)
+                )
+            }
+            .toList()
+    }
+    else -> emptyList()
+}
+
+private fun isAnnotationClass(bytes: ByteArray): Boolean = runCatching {
+    val buffer = ByteBuffer.wrap(bytes)
+    var position = ClassFile.CONSTANT_POOL_START
+    var index = 1
+    val count = buffer.getShort(ClassFile.CONSTANT_POOL_COUNT).toInt() and ClassFile.U2_MASK
+    while (index < count) {
+        val tag = bytes[position].toInt()
+        position += 1 + ClassFile.constantSize(tag, buffer, position)
+        index += if (tag == ClassFile.LONG || tag == ClassFile.DOUBLE) 2 else 1
+    }
+    (buffer.getShort(position).toInt() and ClassFile.ACC_ANNOTATION) != 0
+}.getOrDefault(false)
+
+private object ClassFile {
+    const val CONSTANT_POOL_COUNT = 8
+    const val CONSTANT_POOL_START = 10
+    const val U2_MASK = 0xFFFF
+    const val ACC_ANNOTATION = 0x2000
+    const val LONG = 5
+    const val DOUBLE = 6
+    private const val UTF8 = 1
+    private const val METHOD_HANDLE = 15
+    private val TWO_BYTES = setOf(7, 8, 16, 19, 20)
+    private val FOUR_BYTES = setOf(3, 4, 9, 10, 11, 12, 17, 18)
+    private const val METHOD_HANDLE_SIZE = 3
+    private const val WIDE_SIZE = 8
+
+    fun constantSize(tag: Int, buffer: ByteBuffer, position: Int): Int = when (tag) {
+        UTF8 -> 2 + (buffer.getShort(position + 1).toInt() and U2_MASK)
+        in TWO_BYTES -> 2
+        in FOUR_BYTES -> 4
+        LONG, DOUBLE -> WIDE_SIZE
+        METHOD_HANDLE -> METHOD_HANDLE_SIZE
+        else -> error("Unknown constant pool tag $tag")
+    }
 }
 
 private fun relativePaths(file: File): Sequence<String> = when {
