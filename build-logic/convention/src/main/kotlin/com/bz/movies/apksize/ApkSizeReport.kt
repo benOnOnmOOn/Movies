@@ -61,9 +61,8 @@ internal class ApkSizeReport(
     fun summary(markdown: File, html: File): String = buildString {
         appendLine("Top dependencies by estimated release APK contribution:")
         shipped.take(SUMMARY_SIZE).forEach { row ->
-            appendLine(
-                "  ${row.apkBytes.kb().padStart(SIZE_COLUMN)}  ${row.key} (${graph.origin(row.key)})"
-            )
+            val size = row.apkBytes.kb().padStart(SIZE_COLUMN)
+            appendLine("  $size  ${row.key} (${graph.origin(row.key)})")
         }
         if (dataWithoutCode.isNotEmpty()) {
             appendLine("Native libraries or assets shipped without surviving code:")
