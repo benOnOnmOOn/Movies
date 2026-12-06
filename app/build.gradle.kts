@@ -1,5 +1,3 @@
-import com.autonomousapps.DependencyAnalysisSubExtension
-
 plugins {
 //    alias(libs.plugins.dexcount)
     alias(libs.plugins.movies.android.application)
@@ -33,13 +31,12 @@ android {
     }
 }
 
-extensions.findByType<DependencyAnalysisSubExtension>()?.apply {
-    issues {
-        onUnusedDependencies { exclude(projects.utlis.leakstub) }
-        onUnusedDependencies { exclude(projects.utlis.leakcanary) }
-        onUnusedDependencies { exclude("androidx.test.espresso:espresso-core") }
-    }
-}
+suppressUnusedDependencies(
+    projects.utlis.leakstub,
+    projects.utlis.leakcanary,
+    libs.androidx.test.espresso.core
+)
+
 dependencies {
     // don't warn
     implementation(projects.data.database)
