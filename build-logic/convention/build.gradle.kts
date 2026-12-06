@@ -104,6 +104,10 @@ gradlePlugin {
             id = libs.plugins.movies.dependency.analysis.get().pluginId
             implementationClass = "DependencyAnalysisConventionPlugin"
         }
+        register("apkSizeConventionPlugin") {
+            id = libs.plugins.movies.apk.size.get().pluginId
+            implementationClass = "ApkSizeConventionPlugin"
+        }
         register("ktlintConventionPlugin") {
             id = libs.plugins.movies.ktlint.get().pluginId
             implementationClass = "KtlintConventionPlugin"
