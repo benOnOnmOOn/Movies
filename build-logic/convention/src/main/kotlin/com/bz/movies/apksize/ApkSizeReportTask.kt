@@ -70,7 +70,8 @@ abstract class ApkSizeReportTask : DefaultTask() {
         fun claim(apkPath: String): Long = unclaimedApkEntries.remove(apkPath) ?: 0L
         val graph = DependencyGraph.from(rootComponent.get())
         val stats = linkedMapOf<String, DependencyStats>()
-        fun statsFor(key: String) = stats.getOrPut(key) { DependencyStats(key) }
+        fun statsFor(key: String) =
+            stats.getOrPut(key) { DependencyStats(key, isProject = key in graph.projects) }
 
         artifacts(classesArtifacts).forEach { (key, file) ->
             classEntries(file).forEach { entry ->
@@ -112,7 +113,7 @@ abstract class ApkSizeReportTask : DefaultTask() {
         markdown.parentFile.mkdirs()
         markdown.writeText(report.render())
         html.parentFile.mkdirs()
-        html.writeText(report.renderHtml())
+        html.writeText(ApkSizeHtmlReport(rows, graph).render())
         logger.lifecycle(report.summary(markdown, html))
     }
 
@@ -129,7 +130,7 @@ abstract class ApkSizeReportTask : DefaultTask() {
 
 internal const val ARTIFACT_SEPARATOR = "\t"
 
-internal class DependencyStats(val key: String) {
+internal class DependencyStats(val key: String, val isProject: Boolean) {
     var totalClasses = 0
     var annotationClasses = 0
     var keptClasses = 0
@@ -143,6 +144,26 @@ internal class DependencyStats(val key: String) {
 
     val apkBytes: Long
         get() = keptClassBytes + javaResBytes + nativeBytes + assetBytes
+
+    val isRemoved: Boolean
+        get() = apkBytes == 0L && totalClasses > 0
+
+    val isDataWithoutCode: Boolean
+        get() = keptClasses == 0 && nativeBytes + assetBytes > 0
+
+    val isKeptByOwnRules: Boolean
+        get() = broadKeepRules > 0 && keptClasses > 0
+
+    val isCompileOnlyCandidate: Boolean
+        get() = isRemoved && annotationClasses > 0 && !isProject
+
+    val notes: List<String>
+        get() = buildList {
+            if (isDataWithoutCode) add("native libs or assets without code")
+            if (isKeptByOwnRules) add("kept by own broad keep rules")
+            if (isCompileOnlyCandidate) add("compile-only candidate")
+            if (isRemoved && !isCompileOnlyCandidate) add("removed by R8")
+        }
 }
 
 internal class DependencyGraph(
@@ -332,12 +353,14 @@ private object ClassFile {
     private val TWO_BYTES = setOf(7, 8, 16, 19, 20)
     private val FOUR_BYTES = setOf(3, 4, 9, 10, 11, 12, 17, 18)
     private const val METHOD_HANDLE_SIZE = 3
+    private const val U2_SIZE = 2
+    private const val U4_SIZE = 4
     private const val WIDE_SIZE = 8
 
     fun constantSize(tag: Int, buffer: ByteBuffer, position: Int): Int = when (tag) {
-        UTF8 -> 2 + (buffer.getShort(position + 1).toInt() and U2_MASK)
-        in TWO_BYTES -> 2
-        in FOUR_BYTES -> 4
+        UTF8 -> U2_SIZE + (buffer.getShort(position + 1).toInt() and U2_MASK)
+        in TWO_BYTES -> U2_SIZE
+        in FOUR_BYTES -> U4_SIZE
         LONG, DOUBLE -> WIDE_SIZE
         METHOD_HANDLE -> METHOD_HANDLE_SIZE
         else -> error("Unknown constant pool tag $tag")
