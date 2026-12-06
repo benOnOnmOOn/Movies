@@ -1,5 +1,6 @@
 import com.android.build.api.artifact.SingleArtifact
 import com.android.build.api.variant.ApplicationAndroidComponentsExtension
+import com.android.build.api.variant.ApplicationVariant
 import com.bz.movies.apksize.ARTIFACT_SEPARATOR
 import com.bz.movies.apksize.ApkSizeReportTask
 import com.bz.movies.apksize.dependencyKey
@@ -18,41 +19,38 @@ class ApkSizeConventionPlugin : Plugin<Project> {
             pluginManager.withPlugin("com.android.application") {
                 extensions.configure<ApplicationAndroidComponentsExtension> {
                     onVariants(selector().withBuildType("release")) { variant ->
-                        val runtime = variant.runtimeConfiguration
-                        val classes = runtime.artifactsOfType("android-classes-jar")
-                        val javaRes = runtime.artifactsOfType("android-java-res")
-                        val jni = runtime.artifactsOfType("android-jni")
-                        val assets = runtime.artifactsOfType("android-assets")
-                        val keepRules = runtime.artifactsOfType("android-consumer-proguard-rules")
-                        val variantName = variant.name.replaceFirstChar(Char::uppercase)
-                        tasks.register<ApkSizeReportTask>("analyze${variantName}ApkSize") {
-                            group = "verification"
-                            description =
-                                "Reports what each dependency adds to the ${variant.name} APK."
-                            mappingFile.set(
-                                variant.artifacts.get(SingleArtifact.OBFUSCATION_MAPPING_FILE)
-                            )
-                            apkDirectory.set(variant.artifacts.get(SingleArtifact.APK))
-                            listOf(classes, javaRes, jni, assets, keepRules).forEach {
-                                artifactFiles.from(it.artifactFiles)
-                            }
-                            classesArtifacts.set(classes.entries())
-                            javaResArtifacts.set(javaRes.entries())
-                            jniArtifacts.set(jni.entries())
-                            assetsArtifacts.set(assets.entries())
-                            keepRulesArtifacts.set(keepRules.entries())
-                            rootComponent.set(runtime.incoming.resolutionResult.rootComponent)
-                            reportFile.set(
-                                layout.buildDirectory.file("reports/apk-size/${variant.name}.md")
-                            )
-                            htmlReportFile.set(
-                                layout.buildDirectory.file("reports/apk-size/${variant.name}.html")
-                            )
-                        }
+                        registerApkSizeReport(variant)
                     }
                 }
             }
         }
+    }
+}
+
+private fun Project.registerApkSizeReport(variant: ApplicationVariant) {
+    val runtime = variant.runtimeConfiguration
+    val classes = runtime.artifactsOfType("android-classes-jar")
+    val javaRes = runtime.artifactsOfType("android-java-res")
+    val jni = runtime.artifactsOfType("android-jni")
+    val assets = runtime.artifactsOfType("android-assets")
+    val keepRules = runtime.artifactsOfType("android-consumer-proguard-rules")
+    val variantName = variant.name.replaceFirstChar(Char::uppercase)
+    tasks.register<ApkSizeReportTask>("analyze${variantName}ApkSize") {
+        group = "verification"
+        description = "Reports what each dependency adds to the ${variant.name} APK."
+        mappingFile.set(variant.artifacts.get(SingleArtifact.OBFUSCATION_MAPPING_FILE))
+        apkDirectory.set(variant.artifacts.get(SingleArtifact.APK))
+        listOf(classes, javaRes, jni, assets, keepRules).forEach {
+            artifactFiles.from(it.artifactFiles)
+        }
+        classesArtifacts.set(classes.entries())
+        javaResArtifacts.set(javaRes.entries())
+        jniArtifacts.set(jni.entries())
+        assetsArtifacts.set(assets.entries())
+        keepRulesArtifacts.set(keepRules.entries())
+        rootComponent.set(runtime.incoming.resolutionResult.rootComponent)
+        reportFile.set(layout.buildDirectory.file("reports/apk-size/${variant.name}.md"))
+        htmlReportFile.set(layout.buildDirectory.file("reports/apk-size/${variant.name}.html"))
     }
 }
 
