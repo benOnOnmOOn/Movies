@@ -72,7 +72,7 @@ dependencies {
     implementation(projects.presentation.screens)
     implementation(projects.utlis.android)
 
-    compileOnly(projects.utlis.leakstub)
+    implementation(projects.utlis.leakstub)
 
     val enableKover =
         providers.gradleProperty("movies.enableKover").getOrElse("true").toBoolean()

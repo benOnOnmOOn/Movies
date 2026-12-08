@@ -36,7 +36,7 @@ class StrictDependenciesConventionPlugin : Plugin<Project> {
                 exclude("androidx.core", "core-ktx")
                 exclude("androidx.lifecycle", "lifecycle-runtime-ktx-android")
                 exclude("androidx.lifecycle", "lifecycle-runtime-ktx")
-                exclude("androidx.lifecycle", "lifecyFcle-viewmodel-ktx")
+                exclude("androidx.lifecycle", "lifecycle-viewmodel-ktx")
                 exclude("androidx.navigation", "navigation-common-ktx")
                 exclude("androidx.navigation", "navigation-runtime-ktx")
                 exclude("com.google.dagger", "dagger-lint-aar")
