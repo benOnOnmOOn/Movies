@@ -48,6 +48,7 @@ lint-slack-checks = "0.11.1"
 mockk = "1.14.12"
 okhttp = "5.5.1"
 play-services-cronet = "18.1.1"
+protobuf = "4.37.0"
 retrofit = "3.0.0"
 sqlite-framework = "2.7.1"
 truth = "1.4.5"
@@ -155,6 +156,8 @@ mockwebserver = { group = "com.squareup.okhttp3", name = "mockwebserver", versio
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
 okhttp-android = { group = "com.squareup.okhttp3", name = "okhttp-android", version.ref = "okhttp" }
 play-services-cronet = { module = "com.google.android.gms:play-services-cronet", version.ref = "play-services-cronet" }
+# Forced onto the AGP test platform classpath; 3.x calls sun.misc.Unsafe and warns on JDK 24+.
+protobuf-java = { module = "com.google.protobuf:protobuf-java", version.ref = "protobuf" }
 retrofit = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }
 retrofit-converter-kotlinx-serialization = { group = "com.squareup.retrofit2", name = "converter-kotlinx-serialization", version.ref = "retrofit" }
 truth = { group = "com.google.truth", name = "truth", version.ref = "truth" }

@@ -7,7 +7,8 @@ plugins {
 }
 
 suppressUnusedDependencies(
-    libs.hilt.android
+    libs.hilt.android,
+    projects.data.network
 )
 
 dependencies {
@@ -18,6 +19,7 @@ dependencies {
     implementation(libs.hilt.android.testing)
     implementation(libs.mockwebserver)
     api(libs.okhttp)
+    implementation(testFixtures(projects.data.network))
 
     //region HILT
     ksp(libs.hilt.android.compiler)
