@@ -40,6 +40,8 @@ dependencies {
     compileOnly(libs.kotlin.gradlePlugin)
     compileOnly(libs.ksp.gradlePlugin)
     compileOnly(libs.room.gradlePlugin)
+    implementation(libs.asm)
+    implementation(libs.kotlin.metadata)
     lintChecks(libs.androidx.lint.gradle)
 }
 
@@ -107,6 +109,10 @@ gradlePlugin {
         register("apkSizeConventionPlugin") {
             id = libs.plugins.movies.apk.size.get().pluginId
             implementationClass = "ApkSizeConventionPlugin"
+        }
+        register("obfuscationConventionPlugin") {
+            id = libs.plugins.movies.obfuscation.get().pluginId
+            implementationClass = "ObfuscationConventionPlugin"
         }
         register("ktlintConventionPlugin") {
             id = libs.plugins.movies.ktlint.get().pluginId
