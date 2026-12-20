@@ -16,6 +16,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 apply("movies.android.lint")
                 apply("com.dropbox.dependency-guard")
                 apply("movies.apk.size")
+                apply("movies.obfuscation")
             }
 
             extensions.configure<ApplicationExtension> {

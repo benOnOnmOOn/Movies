@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.movies.dependency.analysis)
     alias(libs.plugins.movies.android.library)
+    alias(libs.plugins.movies.obfuscation)
     alias(libs.plugins.movies.android.room)
     alias(libs.plugins.movies.hilt)
     alias(libs.plugins.movies.ktlint)
