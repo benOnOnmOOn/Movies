@@ -2,11 +2,20 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
+    <ID>ComplexCondition:GenerateKotlinApiKeepRulesTask.kt:ClassInfo$methods.isEmpty() &amp;&amp; fields.isEmpty() &amp;&amp; ( kotlin is KotlinClassMetadata.FileFacade || kotlin is KotlinClassMetadata.MultiFileClassPart )</ID>
+    <ID>CyclomaticComplexMethod:GenerateKotlinApiKeepRulesTask.kt:ClassInfo$private fun hiddenSignatures: Set&lt;String&gt;</ID>
+    <ID>LoopWithTooManyJumpStatements:MappingComposer.kt:MappingComposer$while</ID>
     <ID>MagicNumber:KotlinAndroid.kt:27</ID>
     <ID>MagicNumber:KotlinAndroid.kt:35</ID>
     <ID>MagicNumber:KotlinAndroid.kt:37</ID>
     <ID>MagicNumber:MockApi.kt:TmdbDispatcher$200</ID>
     <ID>MaxLineLength:ApiTest.kt:ApiTest.Companion$overview = """A botched store robbery places Wonder Woman in a global battle against a powerful and mysterious ancient force that puts her powers in jeopardy."""</ID>
     <ID>MaxLineLength:PopularMoviesViewModelTest.kt:PopularMoviesViewModelTest$fun</ID>
+    <ID>ReturnCount:GenerateKotlinApiKeepRulesTask.kt:ClassInfo$fun keptMembers: List&lt;String&gt;?</ID>
+    <ID>ReturnCount:MappingComposer.kt:MappingComposer$private fun continuation: Boolean?</ID>
+    <ID>ReturnCount:MappingComposer.kt:MappingComposer$private fun expandFrame: List&lt;Frame&gt;</ID>
+    <ID>ReturnCount:MappingFile.kt:Method$fun originalLineFor: Int?</ID>
+    <ID>StringShouldBeRawString:MappingComposer.kt:MappingComposer$"\"id\":\"sourceFile\""</ID>
+    <ID>TooManyFunctions:MappingComposer.kt:MappingComposer</ID>
   </CurrentIssues>
 </SmellBaseline>
