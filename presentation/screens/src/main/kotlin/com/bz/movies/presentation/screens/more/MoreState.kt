@@ -15,5 +15,6 @@ internal enum class Language(val code: String) {
 
 internal sealed class MoreEvent {
     data class OnLanguageClick(val language: Language) : MoreEvent()
+
     data class OnCurrencyClick(val currency: String) : MoreEvent()
 }
