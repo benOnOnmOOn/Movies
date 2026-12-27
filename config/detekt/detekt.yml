@@ -98,11 +98,12 @@ complexity:
     allowedLines: 60
   LongParameterList:
     active: true
-    allowedFunctionParameters: 10
+    allowedFunctionParameters: 5
     allowedConstructorParameters: 6
-    ignoreDefaultParameters: true
+    ignoreDefaultParameters: false
     ignoreDataClasses: true
     ignoreAnnotatedParameter: []
+    ignoreAnnotated: ['Composable']
   MethodOverloading:
     active: false
     allowedOverloads: 6
@@ -777,6 +778,17 @@ style:
     active: false
   RedundantConstructorKeyword:
     active: true
+  RedundantExplicitOperatorCall:
+    active: false
+    operators:
+      - 'not'
+      - 'unaryPlus'
+      - 'unaryMinus'
+      - 'plus'
+      - 'minus'
+      - 'times'
+      - 'div'
+      - 'rem'
   RedundantExplicitType:
     active: false
   RedundantVisibilityModifier:
